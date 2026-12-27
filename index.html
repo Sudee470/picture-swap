@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'none' means this page is not able to send your pictures anywhere -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Picture Swap | Convert PNG, SVG, JPG and more</title>
+<meta name="description" content="Convert pictures between PNG, SVG, JPG, WebP, PDF, ICO and BMP for free. Everything happens in your browser, so your pictures are never uploaded.">
+<meta property="og:title" content="Picture Swap">
+<meta property="og:description" content="Convert pictures between PNG, SVG, JPG and more. Nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2007a' d='M16 3H9v4H5v5H2v8h3v5h4v4h7z'/%3E%3Cpath fill='%2300a0dc' d='M16 3a13 13 0 0 1 0 26z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#e2007a" d="M16 3H9v4H5v5H2v8h3v5h4v4h7z"/><path fill="#00a0dc" d="M16 3a13 13 0 0 1 0 26z"/></svg>Picture Swap</a>
+  <button id="add" class="btn" type="button" hidden>Add pictures</button>
+</header>
+
+<main id="main">
+  <section id="start">
+    <div class="intro">
+      <h1>Swap any picture into the format you need</h1>
+      <p>PNG to SVG, SVG to PNG, and JPG, WebP, PDF, ICO and BMP too. Your pictures never leave this device.</p>
+      <div class="actions">
+        <button id="pick" class="btn main" type="button">Choose pictures</button>
+        <button id="sample" class="btn" type="button">Try a sample</button>
+      </div>
+      <p class="hint">You can also drop pictures anywhere on this page, or paste one.</p>
+    </div>
+    <svg id="flower" viewBox="0 0 400 400" role="img" aria-label="A flower, half made of pixels and half made of smooth shapes"></svg>
+  </section>
+
+  <section id="work" hidden aria-label="Converter">
+    <div class="stage">
+      <div id="view" class="view">
+        <img id="before" alt="Original picture">
+        <img id="after" alt="Converted picture">
+        <div id="split" aria-hidden="true"></div>
+        <span class="tag left">Before</span><span class="tag right">After</span>
+        <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Compare before and after">
+      </div>
+      <p id="status" role="status"></p>
+      <ul id="files" aria-label="Your pictures"></ul>
+    </div>
+
+    <form id="panel">
+      <fieldset>
+        <legend>Convert to</legend>
+        <div id="formats" class="formats"></div>
+        <p id="about" class="hint"></p>
+      </fieldset>
+
+      <fieldset data-for="svg">
+        <legend>SVG style</legend>
+        <select id="style" aria-label="SVG style">
+          <option value="flat">Logo or drawing</option>
+          <option value="photo">Photo, as a poster</option>
+          <option value="mono">Black and white</option>
+          <option value="embed">Keep the photo as it is</option>
+        </select>
+        <div id="colour-row"><label for="colours">Colours <output id="colours-out"></output></label><input id="colours" type="range" min="2" max="48" value="8"></div>
+        <div id="detail-row"><label for="detail">Detail <output id="detail-out"></output></label><input id="detail" type="range" min="1" max="5" value="3"></div>
+        <p id="style-note" class="hint"></p>
+      </fieldset>
+
+      <fieldset data-for="jpg webp pdf">
+        <legend><label for="quality">Quality <output id="quality-out"></output></label></legend>
+        <input id="quality" type="range" min="10" max="100" step="5" value="85">
+      </fieldset>
+
+      <fieldset data-for="png jpg webp svg pdf bmp">
+        <legend>Size</legend>
+        <div class="pair">
+          <select id="scale" aria-label="Size">
+            <option value="1">Original size</option><option value="0.75">75%</option><option value="0.5">50%</option><option value="0.25">25%</option><option value="2">Double</option><option value="4">4 times</option><option value="custom">Set the width</option>
+          </select>
+          <label id="width-wrap" hidden><input id="width" type="number" min="1" max="12000" value="1200" inputmode="numeric" aria-label="Width in pixels"> px wide</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Turn and flip</legend>
+        <div class="tools">
+          <button class="btn" type="button" data-turn="-90">Turn left</button><button class="btn" type="button" data-turn="90">Turn right</button>
+          <button class="btn" type="button" data-flip="x" aria-pressed="false">Flip sideways</button><button class="btn" type="button" data-flip="y" aria-pressed="false">Flip over</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Background and colour</legend>
+        <div class="checks">
+          <label><input id="fill" type="checkbox"> Fill see-through areas</label>
+          <input id="fill-colour" type="color" value="#ffffff" aria-label="Background colour">
+          <label><input id="grey" type="checkbox"> Make it grey</label>
+        </div>
+        <p id="fill-note" class="hint" data-for="jpg pdf bmp">This format can’t be see-through, so empty areas are always filled.</p>
+      </fieldset>
+
+      <div class="save">
+        <button id="save" class="btn main" type="button" disabled>Download</button>
+        <button id="save-all" class="btn" type="button" hidden>Download all as a ZIP</button>
+        <button id="save-pdf" class="btn" type="button" hidden>Download as one PDF</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="guide">
+    <h2>Which format should I pick?</h2>
+    <dl>
+      <div><dt>PNG</dt><dd>Screenshots, logos and anything see-through. Keeps every pixel.</dd></div>
+      <div><dt>JPG</dt><dd>Photos you want to email or upload. Small files that open everywhere.</dd></div>
+      <div><dt>WebP</dt><dd>Pictures for websites. Usually smaller than JPG and can be see-through.</dd></div>
+      <div><dt>SVG</dt><dd>Logos, icons and drawings. Stays sharp at any size.</dd></div>
+      <div><dt>PDF</dt><dd>Printing, or sending several pictures as one document.</dd></div>
+      <div><dt>ICO</dt><dd>The small icon in a browser tab. Holds four sizes in one file.</dd></div>
+      <div><dt>BMP</dt><dd>Older Windows programs that ask for it.</dd></div>
+    </dl>
+    <h2>Good to know</h2>
+    <div class="notes">
+      <p><strong>PNG to SVG redraws your picture as shapes.</strong> Logos and simple drawings come out best. A photo becomes a poster-style version of itself.</p>
+      <p><strong>Your pictures stay private.</strong> The converting happens on your device. Nothing is uploaded, and camera details such as location are left out of converted photos.</p>
+      <p><strong>Animated GIFs become a still picture.</strong> iPhone HEIC photos open in Safari, but most other browsers can’t read them.</p>
+    </div>
+  </section>
+</main>
+<div id="drop" hidden><p>Drop to add your pictures</p></div>
+<input id="input" type="file" accept="image/*,.svg,.heic,.heif,.ico,.bmp" multiple hidden>
+<noscript><p style="padding:1rem">Picture Swap needs JavaScript to convert pictures.</p></noscript>
+<script src="trace.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
