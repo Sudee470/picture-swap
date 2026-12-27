@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'none' means this page is not able to send your pictures anywhere -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Passport photo maker | Picture Swap</title>
+<meta name="description" content="Make passport and visa size photos for Canada visas, the US, UK, Schengen area, Nepal and Australia, with head size guides and print sheets. Free, and nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2007a' d='M16 3H9v4H5v5H2v8h3v5h4v4h7z'/%3E%3Cpath fill='%2300a0dc' d='M16 3a13 13 0 0 1 0 26z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#e2007a" d="M16 3H9v4H5v5H2v8h3v5h4v4h7z"/><path fill="#00a0dc" d="M16 3a13 13 0 0 1 0 26z"/></svg>Picture Swap</a>
+  <nav aria-label="Tools"><a href="./">Convert</a><a href="passport.html" aria-current="page">Passport photo</a></nav>
+</header>
+<main id="main">
+  <h1 class="pp-title">Make a passport photo</h1>
+  <p class="lead">Pick your document, line up your head with the guides, then download one photo or a sheet to print. Your photo never leaves this device.</p>
+  <div class="pp">
+    <div>
+      <div class="booth">
+        <div id="empty" class="empty">
+          <svg viewBox="0 0 100 126" aria-hidden="true"><rect x="2" y="2" width="96" height="122" fill="none" stroke="currentColor" stroke-width="4"/><path fill="#00a0dc" d="M10 122c2-24 18-32 40-32s38 8 40 32z"/><ellipse cx="50" cy="54" rx="23" ry="30" fill="#ffd400"/><path stroke="#e2007a" stroke-width="3" stroke-dasharray="7 5" d="M2 24h96M2 84h96"/></svg>
+          <button id="pick" class="btn main" type="button">Choose a photo</button>
+          <p class="hint">Or drop one here, or paste it.</p>
+        </div>
+        <div id="frame" class="frame" tabindex="0" role="group" aria-label="Your photo. Drag to move it, or use the arrow keys. Plus and minus change the size" hidden><canvas id="photo"></canvas><svg id="guide-lines" aria-hidden="true"></svg></div>
+      </div>
+      <p id="low" role="status" class="warn" hidden></p>
+    </div>
+    <div class="side">
+      <div class="group">
+        <h2><label for="doc">Document</label></h2>
+        <select id="doc"></select>
+        <div id="own" class="below exact" hidden><label>Width, mm<input id="ow" type="number" min="10" max="150" value="35" inputmode="decimal"></label><label>Height, mm<input id="oh" type="number" min="10" max="150" value="45" inputmode="decimal"></label></div>
+        <p id="facts" class="hint"></p>
+        <p id="caution" class="warn" hidden></p>
+      </div>
+      <div class="group">
+        <h2>Line it up</h2>
+        <p class="hint">Put the chin on the lower line and the top of the head, not the hair, inside the pink band.</p>
+        <label for="zoom">Size</label><input id="zoom" type="range" min="0" max="100" step="0.5" value="0" disabled>
+        <label for="tilt">Straighten <output id="tilt-out">0°</output></label><input id="tilt" type="range" min="-15" max="15" step="0.5" value="0" disabled>
+        <button id="quarter" class="btn" type="button" disabled>Turn sideways photo</button>
+        <button id="again" class="btn" type="button" disabled>Choose another photo</button>
+      </div>
+      <div class="group">
+        <h2>One photo</h2>
+        <button id="one" class="btn main" type="button" disabled>Download photo</button>
+        <p id="one-note" class="hint"></p>
+      </div>
+      <div class="group" id="print-group">
+        <h2><label for="paper">Sheet to print</label></h2>
+        <select id="paper"><option value="101.6x152.4">4 × 6 inch photo paper</option><option value="127x177.8">5 × 7 inch photo paper</option><option value="215.9x279.4">Letter paper</option><option value="210x297">A4 paper</option></select>
+        <canvas id="sheet" hidden></canvas>
+        <p id="sheet-note" class="hint"></p>
+        <button id="sheet-jpg" class="btn" type="button" disabled>Download sheet as JPG</button>
+        <button id="sheet-pdf" class="btn" type="button" disabled>Download sheet as PDF</button>
+      </div>
+    </div>
+  </div>
+  <section id="guide" class="rules">
+    <h2>Before you use your photo</h2>
+    <ul>
+      <li>Picture Swap sizes your photo. It can’t promise that an office will accept it, so check the official page for your document first.</li>
+      <li>Stand in front of a plain white or light wall with even light and no shadows. Look straight ahead with a neutral face.</li>
+      <li>Don’t use filters or change the background. The US, UK and Canada don’t accept altered photos, so this tool only crops, turns and sizes.</li>
+      <li>Print the sheet on photo paper at 100% or “actual size”. If the printer scales it, the photos will be the wrong size.</li>
+    </ul>
+    <h2>Sizes used here</h2>
+    <div class="scroll"><table><thead><tr><th>Document</th><th>Photo</th><th>Chin to top of head</th><th>Rules</th></tr></thead><tbody id="table"></tbody></table></div>
+    <p class="hint">Checked December 2026. Rules change, so the linked page always comes first.</p>
+  </section>
+</main>
+<footer class="foot"><p>Picture Swap</p><a href="./">Convert pictures</a><a href="privacy.html">Privacy</a><a href="https://github.com/Sudee470/picture-swap">Source code</a></footer>
+<div id="drop" hidden><p>Drop to use this photo</p></div>
+<input id="input" type="file" accept="image/*,.heic,.heif" hidden>
+<script src="common.js"></script>
+<script src="passport.js"></script>
+</body>
+</html>

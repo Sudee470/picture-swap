@@ -6,7 +6,7 @@
 <!-- connect-src 'none' means this page is not able to send your pictures anywhere -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Picture Swap | Convert PNG, SVG, JPG and more</title>
-<meta name="description" content="Convert pictures between PNG, SVG, JPG, WebP, PDF, ICO and BMP for free. Everything happens in your browser, so your pictures are never uploaded.">
+<meta name="description" content="Convert pictures between PNG, SVG, JPG, WebP, PDF, ICO and BMP for free. Crop, shrink, remove plain backgrounds and add a watermark. Everything happens in your browser, so your pictures are never uploaded.">
 <meta property="og:title" content="Picture Swap">
 <meta property="og:description" content="Convert pictures between PNG, SVG, JPG and more. Nothing is uploaded.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2007a' d='M16 3H9v4H5v5H2v8h3v5h4v4h7z'/%3E%3Cpath fill='%2300a0dc' d='M16 3a13 13 0 0 1 0 26z'/%3E%3C/svg%3E">
@@ -16,6 +16,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#e2007a" d="M16 3H9v4H5v5H2v8h3v5h4v4h7z"/><path fill="#00a0dc" d="M16 3a13 13 0 0 1 0 26z"/></svg>Picture Swap</a>
+  <nav aria-label="Tools"><a href="./" aria-current="page">Convert</a><a href="passport.html">Passport photo</a></nav>
   <button id="add" class="btn" type="button" hidden>Add pictures</button>
 </header>
 
@@ -39,8 +40,16 @@
         <img id="before" alt="Original picture">
         <img id="after" alt="Converted picture">
         <div id="split" aria-hidden="true"></div>
+        <div id="cropper" hidden><img id="crop-img" alt="Original picture, ready to crop"><div id="crop-box" tabindex="0" role="group" aria-label="Crop area. Arrow keys move it, Shift and arrow keys resize it"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i></div></div>
         <span class="tag left">Before</span><span class="tag right">After</span>
         <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Compare before and after">
+      </div>
+      <div id="crop-bar" class="crop-bar" hidden>
+        <select id="ratio" aria-label="Crop shape"><option value="0">Any shape</option><option value="1">Square</option><option value="0.8">Portrait post, 4:5</option><option value="0.5625">Story, 9:16</option><option value="1.7778">Wide, 16:9</option><option value="1.5">Photo, 3:2</option><option value="1.3333">Classic, 4:3</option></select>
+        <button id="crop-ok" class="btn main" type="button">Crop</button>
+        <button id="crop-all" class="btn" type="button">Crop all to this shape</button>
+        <button id="crop-none" class="btn" type="button">Use the whole picture</button>
+        <button id="crop-cancel" class="btn" type="button">Cancel</button>
       </div>
       <p id="status" role="status"></p>
       <ul id="files" aria-label="Your pictures"></ul>
@@ -69,40 +78,72 @@
       <fieldset data-for="jpg webp pdf">
         <legend><label for="quality">Quality <output id="quality-out"></output></label></legend>
         <input id="quality" type="range" min="10" max="100" step="5" value="85">
+        <div class="checks" data-for="jpg webp"><label><input id="limit" type="checkbox"> Keep each file under</label><label><input id="limit-kb" type="number" min="5" max="50000" value="200" inputmode="numeric" aria-label="Largest file size in kilobytes"> KB</label></div>
       </fieldset>
 
       <fieldset data-for="png jpg webp svg pdf bmp">
         <legend>Size</legend>
-        <div class="pair">
-          <select id="scale" aria-label="Size">
-            <option value="1">Original size</option><option value="0.75">75%</option><option value="0.5">50%</option><option value="0.25">25%</option><option value="2">Double</option><option value="4">4 times</option><option value="custom">Set the width</option>
-          </select>
-          <label id="width-wrap" hidden><input id="width" type="number" min="1" max="12000" value="1200" inputmode="numeric" aria-label="Width in pixels"> px wide</label>
+        <select id="scale" aria-label="Size">
+          <option value="1">Original size</option><option value="0.75">75%</option><option value="0.5">50%</option><option value="0.25">25%</option><option value="2">Double</option><option value="4">4 times</option>
+          <option value="custom">Set the width</option><option value="exact">Set the exact size</option>
+          <optgroup label="Social media"><option value="1080x1080">Square post, 1080 × 1080</option><option value="1080x1350">Portrait post, 1080 × 1350</option><option value="1080x1920">Story, 1080 × 1920</option><option value="1280x720">Video cover, 1280 × 720</option><option value="1584x396">LinkedIn banner, 1584 × 396</option><option value="400x400">Profile picture, 400 × 400</option></optgroup>
+          <optgroup label="Prints"><option value="1200x1800x300">4 × 6 inches</option><option value="1500x2100x300">5 × 7 inches</option><option value="2400x3000x300">8 × 10 inches</option><option value="1748x2480x300">A5 paper</option><option value="2480x3508x300">A4 paper</option><option value="2550x3300x300">Letter paper</option></optgroup>
+        </select>
+        <label id="width-wrap" class="below" hidden><input id="width" type="number" min="1" max="12000" value="1200" inputmode="numeric" aria-label="Width in pixels"> pixels wide</label>
+        <div id="exact-wrap" class="below exact" hidden>
+          <label>Width<input id="ew" type="number" min="0.1" step="any" value="800" inputmode="decimal"></label><label>Height<input id="eh" type="number" min="0.1" step="any" value="600" inputmode="decimal"></label>
+          <label>Unit<select id="unit"><option value="px">pixels</option><option value="mm">mm</option><option value="cm">cm</option><option value="in">inches</option></select></label>
+          <label id="dpi-wrap">Print quality<select id="dpi"><option value="150">150 dpi</option><option value="300" selected>300 dpi</option><option value="600">600 dpi</option></select></label>
         </div>
+        <label id="fit-wrap" class="below" hidden>If the shape is different<select id="fit"><option value="cover">Trim the edges to fill it</option><option value="contain">Show the whole picture</option><option value="stretch">Stretch to fit</option></select></label>
+        <p class="hint">Need an ID picture? <a href="passport.html">Make a passport photo</a></p>
       </fieldset>
 
-      <fieldset>
-        <legend>Turn and flip</legend>
+      <details open>
+        <summary>Crop, turn and flip</summary>
         <div class="tools">
+          <button id="crop" class="btn wide" type="button">Crop</button>
           <button class="btn" type="button" data-turn="-90">Turn left</button><button class="btn" type="button" data-turn="90">Turn right</button>
           <button class="btn" type="button" data-flip="x" aria-pressed="false">Flip sideways</button><button class="btn" type="button" data-flip="y" aria-pressed="false">Flip over</button>
         </div>
-      </fieldset>
+      </details>
 
-      <fieldset>
-        <legend>Background and colour</legend>
+      <details>
+        <summary>Background</summary>
+        <div class="checks">
+          <label><input id="cut" type="checkbox"> Remove a plain background</label>
+        </div>
+        <div id="cut-row" hidden><label for="cut-amount">How much to remove <output id="cut-out"></output></label><input id="cut-amount" type="range" min="1" max="100" value="25"><p class="hint">Works on backgrounds of one colour, like a logo on white.</p></div>
         <div class="checks">
           <label><input id="fill" type="checkbox"> Fill see-through areas</label>
           <input id="fill-colour" type="color" value="#ffffff" aria-label="Background colour">
-          <label><input id="grey" type="checkbox"> Make it grey</label>
         </div>
         <p id="fill-note" class="hint" data-for="jpg pdf bmp">This format can’t be see-through, so empty areas are always filled.</p>
-      </fieldset>
+      </details>
+
+      <details>
+        <summary>Light and colour</summary>
+        <label for="light">Brightness <output id="light-out"></output></label><input id="light" type="range" min="-100" max="100" value="0">
+        <label for="contrast">Contrast <output id="contrast-out"></output></label><input id="contrast" type="range" min="-100" max="100" value="0">
+        <label for="vivid">Colour strength <output id="vivid-out"></output></label><input id="vivid" type="range" min="-100" max="100" value="0">
+        <div class="checks"><label><input id="grey" type="checkbox"> Make it grey</label></div>
+      </details>
+
+      <details>
+        <summary>Watermark</summary>
+        <label for="mark">Your text</label><input id="mark" type="text" maxlength="80" autocomplete="off" placeholder="© Your name">
+        <div class="pair"><select id="mark-place" aria-label="Watermark position"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="mid">Middle</option><option value="tile">All over</option></select></div>
+        <label for="mark-strength">Strength <output id="mark-out"></output></label><input id="mark-strength" type="range" min="10" max="100" step="5" value="60">
+      </details>
 
       <div class="save">
         <button id="save" class="btn main" type="button" disabled>Download</button>
+      </div>
+      <div class="save more">
+        <button id="copy" class="btn" type="button" hidden>Copy</button>
         <button id="save-all" class="btn" type="button" hidden>Download all as a ZIP</button>
         <button id="save-pdf" class="btn" type="button" hidden>Download as one PDF</button>
+        <button id="defaults" class="plain" type="button">Reset all settings</button>
       </div>
     </form>
   </section>
@@ -118,6 +159,17 @@
       <div><dt>ICO</dt><dd>The small icon in a browser tab. Holds four sizes in one file.</dd></div>
       <div><dt>BMP</dt><dd>Older Windows programs that ask for it.</dd></div>
     </dl>
+    <h2>What else it can do</h2>
+    <dl>
+      <div><dt>Shrink</dt><dd>Set a limit such as 200 KB for JPG or WebP, for upload forms that reject big files.</dd></div>
+      <div><dt>Cut out</dt><dd>Remove a plain background and save a see-through PNG.</dd></div>
+      <div><dt>Crop</dt><dd>Drag a frame, or pick a shape for posts, stories and video covers.</dd></div>
+      <div><dt>Mark</dt><dd>Add your name to every picture before you share it.</dd></div>
+      <div><dt>Adjust</dt><dd>Change brightness, contrast and colour, or make it grey.</dd></div>
+      <div><dt>Resize</dt><dd>Choose pixels, mm, cm or inches, or a ready-made size for prints and social media.</dd></div>
+      <div><dt>ID photo</dt><dd><a href="passport.html">Make passport and visa photos</a> with guides for your head size.</dd></div>
+      <div><dt>Batch</dt><dd>Apply the same settings to many pictures and download them together.</dd></div>
+    </dl>
     <h2>Good to know</h2>
     <div class="notes">
       <p><strong>PNG to SVG redraws your picture as shapes.</strong> Logos and simple drawings come out best. A photo becomes a poster-style version of itself.</p>
@@ -126,9 +178,11 @@
     </div>
   </section>
 </main>
+<footer class="foot"><p>Picture Swap</p><a href="passport.html">Passport photo</a><a href="privacy.html">Privacy</a><a href="https://github.com/Sudee470/picture-swap">Source code</a></footer>
 <div id="drop" hidden><p>Drop to add your pictures</p></div>
 <input id="input" type="file" accept="image/*,.svg,.heic,.heif,.ico,.bmp" multiple hidden>
 <noscript><p style="padding:1rem">Picture Swap needs JavaScript to convert pictures.</p></noscript>
+<script src="common.js"></script>
 <script src="trace.js"></script>
 <script src="app.js"></script>
 </body>

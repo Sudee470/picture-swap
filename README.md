@@ -10,7 +10,12 @@ A static website that converts pictures between formats. Everything runs in the 
 - PNG or JPG to SVG, traced into real shapes, with settings for logos, photos and black and white
 - SVG to PNG at any size without blurring
 - Before and after comparison slider
-- Resize, rotate, flip, fill the background, or make a picture grey
+- Crop with a draggable frame, or to a set shape for posts and stories
+- Keep JPG and WebP files under a size you choose
+- Remove a plain background and save a see-through picture
+- Passport and visa photos with head size guides, and print sheets with cutting marks
+- Set an exact size in pixels, mm, cm or inches, or use a ready-made print or social media size
+- Resize, rotate, flip, adjust brightness, contrast and colour, or add a watermark
 - Convert many pictures at once and download them as a ZIP or a single PDF
 
 ## Run it
@@ -26,6 +31,9 @@ Then open http://localhost:8000. To host it, upload the folder to any static hos
 | File | What it does |
 |---|---|
 | `index.html`, `style.css` | The page and its design |
+| `privacy.html` | What happens to visitors’ pictures and data |
+| `passport.html`, `passport.js` | The passport photo maker |
+| `common.js` | Code shared by both tools |
 | `app.js` | Opening, converting and saving pictures |
 | `trace.js` | Turns pixels into SVG shapes |
 | `font.woff2` | Red Hat Display, SIL Open Font License |
