@@ -1,10 +1,11 @@
 import * as pdfjs from './vendor/pdf.min.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('vendor/pdf.worker.min.mjs', location.href).href;
-const { PDFDocument, degrees } = PDFLib;
+const { PDFDocument, StandardFonts, degrees, rgb } = PDFLib;
 const MAX_AREA = 40e6;
 let pages = [], past = [], busy = false, nextId = 1; // A page: { id, src, index, rot }. rot is the extra turn the visitor added
 
 /* ---------- Opening files ---------- */
+const reader = data => pdfjs.getDocument({ data, isEvalSupported: false, cMapUrl: new URL('vendor/cmaps/', location.href).href, cMapPacked: true, standardFontDataUrl: new URL('vendor/standard_fonts/', location.href).href }).promise;
 async function openPdf(file) {
   const data = await bytes(file);
   let lib;
@@ -16,7 +17,7 @@ async function openPdf(file) {
     // Page copies lose their form, so print the answers onto the page first
     if (form.getFields().length) { form.flatten(); view = await lib.save(); lib = await PDFDocument.load(view); }
   } catch (e) { lib = await PDFDocument.load(data); view = data; }
-  const doc = await pdfjs.getDocument({ data: view.slice(), isEvalSupported: false, cMapUrl: new URL('vendor/cmaps/', location.href).href, cMapPacked: true, standardFontDataUrl: new URL('vendor/standard_fonts/', location.href).href }).promise;
+  const doc = await reader(view.slice());
   return { src: { name: file.name, lib, doc }, count: doc.numPages };
 }
 async function openPicture(file) {
@@ -36,6 +37,7 @@ async function add(list) {
   await work(async () => {
     const fresh = [];
     for (const f of list) {
+      if (/\.docx?$/i.test(f.name)) { bad.push(`${f.name} is a Word document. Open it on the Word page instead.`); continue; }
       say(`Opening ${f.name}`);
       try {
         const { src, count } = await (/\.pdf$/i.test(f.name) || f.type === 'application/pdf' ? openPdf : openPicture)(f);
@@ -120,6 +122,42 @@ async function work(job) {
 /* ---------- Saving ---------- */
 const base = () => { const names = new Set(pages.map(p => p.src.name)); return names.size === 1 ? [...names][0].replace(/\.[^.]+$/, '') : 'pages'; };
 const pad = i => String(i + 1).padStart(String(pages.length).length, '0');
+/* Page numbers and stamps. Positions are worked out as the reader sees the page, then mapped onto the page's own turned axes */
+const marked = () => $('num').checked || !!$('stamp').value.trim();
+// Drawn as a picture so that any script or alphabet works
+let stampPic = null;
+async function stampOf(text, big) {
+  if (stampPic?.key === text + big) return stampPic;
+  const c = document.createElement('canvas'), x = c.getContext('2d'), font = '800 200px "Red Hat Display", system-ui, sans-serif';
+  await document.fonts.load(font, text).catch(() => {});
+  x.font = font; const m = x.measureText(text), k = Math.min(1, 3000 / m.width);
+  c.width = Math.ceil((m.width + 40) * k); c.height = Math.ceil(280 * k);
+  x.scale(k, k); x.font = font; x.textBaseline = 'middle'; x.fillStyle = big ? '#c4231c' : '#565d70'; x.fillText(text, 20, 146);
+  return stampPic = { key: text + big, w: c.width, h: c.height, png: await bytes(await blobOf(c, 'image/png')) };
+}
+async function mark(out, page, i) {
+  const b = page.getCropBox(), r = ((page.getRotation().angle % 360) + 360) % 360, side = r % 180 !== 0, W = side ? b.height : b.width, H = side ? b.width : b.height;
+  const put = (vx, vy) => { const [x, y] = r === 90 ? [b.width - vy, vx] : r === 180 ? [b.width - vx, b.height - vy] : r === 270 ? [vy, b.height - vx] : [vx, vy]; return { x: x + b.x, y: y + b.y }; };
+  const unit = Math.min(W, H) / 595, text = $('stamp').value.trim();
+  if (text) {
+    const big = $('stamp-look').value === 'big', s = await stampOf(text, big), img = out.stamp ||= await out.embedPng(s.png);
+    if (big) {
+      const a = Math.atan2(H, W), room = Math.hypot(W, H) * .72, k = Math.min(room / s.w, Math.min(W, H) * .24 / s.h), w = s.w * k, h = s.h * k;
+      page.drawImage(img, { ...put(W / 2 - (w * Math.cos(a) - h * Math.sin(a)) / 2, H / 2 - (w * Math.sin(a) + h * Math.cos(a)) / 2), width: w, height: h, rotate: degrees(r + a * 180 / Math.PI), opacity: .22 });
+    } else { const k = Math.min(20 * unit / s.h, (W - 160 * unit) / s.w); page.drawImage(img, { ...put(28 * unit, H - 22 * unit - s.h * k), width: s.w * k, height: s.h * k, rotate: degrees(r) }); }
+  }
+  if ($('num').checked) {
+    const font = out.digits ||= await out.embedFont(StandardFonts.Helvetica), n = i + 1, size = 11 * unit, t = { n: `${n}`, of: `${n} of ${pages.length}`, page: `Page ${n} of ${pages.length}` }[$('num-look').value], w = font.widthOfTextAtSize(t, size), place = $('num-place').value;
+    page.drawText(t, { ...put(place === 'b' ? (W - w) / 2 : W - w - 34 * unit, place === 'tr' ? H - 32 * unit : 22 * unit), size, font, color: rgb(.1, .1, .14), rotate: degrees(r) });
+  }
+}
+// The pages as they will be saved, for making pictures
+async function finished(job) {
+  if (!marked()) return job(pages);
+  say('Adding your page numbers and stamp');
+  const doc = await reader(await bytes(await build(pages)));
+  try { return await job(pages.map((p, index) => ({ src: { doc }, index, rot: 0 }))); } finally { doc.destroy(); }
+}
 async function build(list) {
   const out = await PDFDocument.create(), copied = new Map();
   // Copying a file's pages together lets them share fonts and pictures, which keeps the result small
@@ -141,6 +179,7 @@ async function build(list) {
       } else { const k = Math.min(1, 14400 / Math.max(w, h)); page = out.addPage([w * k, h * k]); page.drawImage(img, { x: 0, y: 0, width: w * k, height: h * k }); }
     }
     if (p.rot) page.setRotation(degrees((page.getRotation().angle + p.rot) % 360));
+    if (marked()) await mark(out, page, Math.max(0, pages.indexOf(p)));
   }
   return new Blob([await out.save()], { type: 'application/pdf' });
 }
@@ -152,7 +191,7 @@ $('apart').onclick = () => work(async () => {
   if (files.length === 1) save(files[0].blob, files[0].name); else save(await zip(files), base() + ' split.zip');
   return `Saved ${files.length} PDF${files.length === 1 ? '' : 's'}.`;
 });
-$('shoot').onclick = () => work(async () => {
+$('shoot').onclick = () => work(() => finished(async pages => {
   const files = [], kind = $('kind').value, dpi = +$('dpi').value;
   for (let i = 0; i < pages.length; i++) {
     say(`Page ${i + 1} of ${pages.length}`);
@@ -163,18 +202,109 @@ $('shoot').onclick = () => work(async () => {
   }
   if (files.length === 1) save(files[0].blob, files[0].name); else save(await zip(files), base() + ' pictures.zip');
   return `Saved ${files.length} picture${files.length === 1 ? '' : 's'}, ${size(files.reduce((n, f) => n + f.blob.size, 0))}.`;
-});
-$('shrink').onclick = () => work(async () => {
+}));
+$('shrink').onclick = () => work(() => finished(async shown => {
   const [dpi, q] = $('level').value.split(',').map(Number), out = [];
   for (let i = 0; i < pages.length; i++) {
     say(`Page ${i + 1} of ${pages.length}`);
-    const d = await draw(pages[i], dpi); out.push({ w: d.c.width, h: d.c.height, dpi: d.dpi, jpg: await bytes(await blobOf(d.c, 'image/jpeg', q)) }); d.c.width = d.c.height = 0;
+    const d = await draw(shown[i], dpi); out.push({ w: d.c.width, h: d.c.height, dpi: d.dpi, jpg: await bytes(await blobOf(d.c, 'image/jpeg', q)) }); d.c.width = d.c.height = 0;
   }
   const b = toPdf(out), plain = await build(pages);
   if (b.size >= plain.size) return `These pages are already small (${size(plain.size)}). This would make them bigger, so nothing was saved.`;
   save(b, base() + ' small.pdf');
   return `Saved ${total(pages.length)}, ${size(plain.size)} down to ${size(b.size)}.`;
+}));
+
+/* ---------- Words ---------- */
+// PDFs only store where each piece of text sits, so lines and paragraphs are worked out from the gaps
+async function wordsOf(p) {
+  if (!p.src.doc) return [];
+  p.view ||= await p.src.doc.getPage(p.index + 1);
+  const v = p.view.getViewport({ scale: 1 }), { items } = await p.view.getTextContent(), lines = [], bold = {}; let cur = null;
+  await p.view.getOperatorList().catch(() => {}); // Makes the font names available
+  for (const it of items) {
+    if (!it.str?.trim()) continue;
+    const m = pdfjs.Util.transform(v.transform, it.transform), x = m[4], y = m[5], s = Math.hypot(m[2], m[3]) || it.height || 10, rtl = it.dir === 'rtl';
+    if (!(it.fontName in bold)) { let n = ''; try { n = p.view.commonObjs.get(it.fontName).name || ''; } catch (e) {} bold[it.fontName] = /bold|black|heavy/i.test(n); }
+    const same = cur && Math.abs(y - cur.y) < Math.max(s, cur.s) * .5 && (rtl || x > cur.r - Math.max(s, cur.s));
+    if (same) {
+      const gap = rtl ? cur.x - (x + it.width) : x - cur.r;
+      cur.t += (gap > 1.8 * cur.s ? '\t' : gap > .12 * cur.s && !/\s$/.test(cur.t) && !/^\s/.test(it.str) ? ' ' : '') + it.str;
+      cur.r = Math.max(cur.r, x + it.width); cur.x = Math.min(cur.x, x); if (s > cur.s) cur.s = s;
+    } else lines.push(cur = { t: it.str, x, y, r: x + it.width, s, rtl, heavy: 0 });
+    if (bold[it.fontName]) cur.heavy += it.str.length;
+  }
+  const out = []; let last = null;
+  for (const l of lines) {
+    l.b = l.heavy > l.t.length * .6; l.t = l.t.trim();
+    const right = last && Math.max(...lines.filter(o => Math.abs(o.x - last.x) < 30).map(o => o.r)), gap = last && l.y - last.y;
+    // A line carries on the paragraph above when it looks the same, sits close below, and the line above was full
+    const joins = last && !l.t.includes('\t') && !last.t.includes('\t') && Math.abs(l.s - last.s) < .6 && l.b === last.b && gap > 0 && gap < l.s * 1.75 && (l.rtl || last.r - last.x > (right - last.x) * .8) && !/^([•●▪◦‣·*–-]|\(?\w{1,3}[.)])\s/.test(l.t);
+    if (joins) { const to = out[out.length - 1]; to.t += (/[-\u00ad]$/.test(to.t) ? '' : ' ') + l.t; } else out.push({ t: l.t, s: l.s, b: l.b, rtl: l.rtl, far: !!last && (gap > l.s * 2 || gap < 0) });
+    last = l;
+  }
+  return out.map(o => ({ ...o, t: o.t.replace(/\u00ad/g, '') }));
+}
+async function allWords() {
+  const got = [];
+  for (let i = 0; i < pages.length; i++) { say(`Reading page ${i + 1} of ${pages.length}`); got.push(await wordsOf(pages[i])); }
+  return got;
+}
+const NONE = 'There are no words to save. These pages are scans or pictures.';
+const blank = got => { const n = got.filter(g => !g.length).length; return n ? ` ${total(n)} had no words.` : ''; };
+$('to-text').onclick = () => work(async () => {
+  const got = await allWords(); if (!got.some(g => g.length)) return NONE;
+  save(new Blob([got.map(g => g.map(l => (l.far ? '\r\n' : '') + l.t).join('\r\n')).join('\r\n\r\n') + '\r\n'], { type: 'text/plain' }), base() + '.txt');
+  return `Saved the words from ${total(got.length)}.${blank(got)}`;
 });
+$('to-word').onclick = () => work(async () => {
+  const got = await allWords(); if (!got.some(g => g.length)) return NONE;
+  const safe = t => t.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, '').replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const count = {}; got.flat().forEach(l => { const s = Math.round(l.s); count[s] = (count[s] || 0) + l.t.length; });
+  const usual = +Object.entries(count).sort((a, b) => b[1] - a[1])[0][0];
+  const para = (l, first) => { const big = l.s > usual * 1.15 && l.t.length < 160, s = Math.round(Math.min(72, Math.max(6, l.s)) * 2);
+    return `<w:p><w:pPr>${big ? `<w:pStyle w:val="Heading${l.s > usual * 1.6 ? 1 : 2}"/>` : ''}${first ? '<w:pageBreakBefore/>' : ''}${l.rtl ? '<w:bidi/>' : ''}${l.far && !first ? '<w:spacing w:before="200"/>' : ''}</w:pPr>${l.t.split('\t').map((t, i) => `<w:r><w:rPr>${l.b ? '<w:b/>' : ''}<w:sz w:val="${s}"/><w:szCs w:val="${s}"/>${l.rtl ? '<w:rtl/>' : ''}</w:rPr>${i ? '<w:tab/>' : ''}<w:t xml:space="preserve">${safe(t)}</w:t></w:r>`).join('')}</w:p>`; };
+  let body = '', started = false;
+  got.forEach(g => { g.forEach((l, i) => { body += para(l, !i && started); }); if (g.length) started = true; });
+  const lead = pages.find((p, i) => got[i].length), v = lead.view.getViewport({ scale: 1, rotation: (lead.view.rotate + lead.rot) % 360 }), tw = n => Math.round(Math.min(1584, Math.max(144, n)) * 20);
+  const ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', pack = 'http://schemas.openxmlformats.org/package/2006', kind = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
+  const heading = n => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="${n - 1}"/></w:pPr></w:style>`;
+  const files = {
+    '[Content_Types].xml': `<Types xmlns="${pack}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${kind}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${kind}.styles+xml"/></Types>`,
+    '_rels/.rels': `<Relationships xmlns="${pack}/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="word/document.xml"/></Relationships>`,
+    'word/_rels/document.xml.rels': `<Relationships xmlns="${pack}/relationships"><Relationship Id="rId1" Type="${rel}/styles" Target="styles.xml"/></Relationships>`,
+    'word/styles.xml': `<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Arial"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${heading(1)}${heading(2)}</w:styles>`,
+    'word/document.xml': `<w:document ${ns}><w:body>${body}<w:sectPr><w:pgSz w:w="${tw(v.width)}" w:h="${tw(v.height)}"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`
+  };
+  const z = await zip(Object.entries(files).map(([name, t]) => ({ name, blob: new Blob([xml + t]) })));
+  save(new Blob([z], { type: kind + '.document' }), base() + '.docx');
+  return `Saved the words from ${total(got.length)}.${blank(got)}`;
+});
+
+/* ---------- Arriving from the tool list ---------- */
+const JOBS = {
+  jpg: ['PDF to JPG', 'Choose a PDF, then press “Download pictures”. You get one picture for each page.', 'g-pics', 'shoot'],
+  word: ['PDF to Word', 'Choose a PDF, then press “Download Word file”. You get the words, ready to edit.', 'g-text', 'to-word'],
+  text: ['PDF to text', 'Choose a PDF, then press “Download plain text”.', 'g-text', 'to-text'],
+  pictures: ['Pictures to PDF', 'Choose your pictures, put them in order, then press “Download one PDF”.', 'g-save', 'join'],
+  'join-pdfs': ['Join PDFs', 'Choose your PDFs, put the pages in order, then press “Download one PDF”.', 'g-save', 'join'],
+  split: ['Split a PDF', 'Choose a PDF. Keep only the pages you want, or press “One PDF for each page”.', 'g-save', 'apart'],
+  organise: ['Reorder and remove pages', 'Choose a PDF, then move, turn or remove its pages.', 'g-save', 'join'],
+  'shrink-pdf': ['Shrink a PDF', 'Choose a PDF, pick a quality, then press “Download smaller PDF”.', 'g-small', 'shrink'],
+  numbers: ['Add page numbers', 'Choose a PDF, pick where the numbers go, then press “Download one PDF”.', 'g-marks', 'join'],
+  'stamp-pdf': ['Stamp a PDF', 'Choose a PDF, type your stamp, then press “Download one PDF”.', 'g-marks', 'join']
+};
+const plainTitle = document.title, plainHead = $('job-title').textContent, plainLead = $('job-lead').textContent;
+function arrive() {
+  const [head, lead, group, button] = JOBS[location.hash.slice(1)] || [], side = document.querySelector('.side');
+  $('job-title').textContent = head || plainHead; $('job-lead').textContent = lead || plainLead; document.title = head ? head + ' | Convert My Picture' : plainTitle;
+  for (const id of [group, ...['g-keep', 'g-save', 'g-pics', 'g-text', 'g-marks', 'g-small'].sort((a, b) => group === 'g-marks' ? (b === 'g-save') - (a === 'g-save') : 0).filter(g => g !== group)]) if (id) side.append($(id));
+  document.querySelectorAll('.side .btn').forEach(b => b.classList.toggle('main', b.id === (button || 'join')));
+  if (location.hash === '#numbers') $('num').checked = true;
+  $('num-row').hidden = !$('num').checked;
+}
+$('num').onchange = () => { $('num-row').hidden = !$('num').checked; };
+addEventListener('hashchange', arrive); arrive();
 $('keep-form').onsubmit = e => {
   e.preventDefault(); if (busy) return;
   const want = [], text = $('keep').value.replace(/\s*[-–—]\s*/g, '-').trim();

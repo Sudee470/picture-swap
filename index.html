@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- connect-src 'none' means this page is not able to send your pictures anywhere -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Convert My Picture | PNG, SVG, JPG and more</title>
-<meta name="description" content="Convert pictures between PNG, SVG, JPG, WebP, PDF, ICO and BMP for free. Crop, shrink, remove plain backgrounds and add a watermark. Everything happens in your browser, so your pictures are never uploaded.">
+<title>Convert My Picture | PNG to SVG, PDF to JPG, Word to PDF and more</title>
+<meta name="description" content="Free tools for pictures, PDFs and Word files. PNG to SVG, PDF to JPG, Word to PDF, passport photos, join and shrink PDFs. Everything happens in your browser, so your files are never uploaded.">
 <meta property="og:title" content="Convert My Picture">
-<meta property="og:description" content="Convert pictures between PNG, SVG, JPG and more. Nothing is uploaded.">
+<meta property="og:description" content="Free tools for pictures, PDFs and Word files. Nothing is uploaded.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2007a' d='M16 3H9v4H5v5H2v8h3v5h4v4h7z'/%3E%3Cpath fill='%2300a0dc' d='M16 3a13 13 0 0 1 0 26z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -16,15 +16,15 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#e2007a" d="M16 3H9v4H5v5H2v8h3v5h4v4h7z"/><path fill="#00a0dc" d="M16 3a13 13 0 0 1 0 26z"/></svg>Convert My Picture</a>
-  <nav aria-label="Tools"><a href="./" aria-current="page">Convert</a><a href="passport.html">Passport photo</a><a href="pdf.html">PDF</a></nav>
+  <nav aria-label="Tools"><a href="./" aria-current="page">Convert</a><a href="passport.html">Passport photo</a><a href="pdf.html">PDF</a><a href="word.html">Word</a></nav>
   <button id="add" class="btn" type="button" hidden>Add pictures</button>
 </header>
 
 <main id="main">
   <section id="start">
     <div class="intro">
-      <h1>Convert any picture into the format you need</h1>
-      <p>PNG to SVG, SVG to PNG, and JPG, WebP, PDF, ICO and BMP too. Your pictures never leave this device.</p>
+      <h1>Convert pictures, PDFs and Word files</h1>
+      <p>Choose a picture to start, or <a href="#jobs">pick a job from the list</a>. Your files never leave this device.</p>
       <div class="actions">
         <button id="pick" class="btn main" type="button">Choose pictures</button>
         <button id="sample" class="btn" type="button">Try a sample</button>
@@ -148,6 +148,15 @@
     </form>
   </section>
 
+  <section id="jobs">
+    <h2>What do you need to do?</h2>
+    <div class="jobs">
+      <div><h3>PDF and Word</h3><ul><li><a href="pdf.html#jpg"><strong>PDF to JPG</strong><span>One picture for each page</span></a></li><li><a href="word.html"><strong>Word to PDF</strong><span>From a .docx file</span></a></li><li><a href="pdf.html#word"><strong>PDF to Word</strong><span>The words, ready to edit</span></a></li><li><a href="pdf.html#pictures"><strong>JPG to PDF</strong><span>Pictures into one document</span></a></li><li><a href="pdf.html#text"><strong>PDF to text</strong><span>Just the words</span></a></li><li><a href="pdf.html#join-pdfs"><strong>Join PDFs</strong><span>Several files into one</span></a></li><li><a href="pdf.html#split"><strong>Split a PDF</strong><span>Keep some pages, or separate them all</span></a></li><li><a href="pdf.html#organise"><strong>Reorder and remove pages</strong><span>Turn them too</span></a></li><li><a href="pdf.html#shrink-pdf"><strong>Shrink a PDF</strong><span>Smaller files to send</span></a></li><li><a href="pdf.html#numbers"><strong>Add page numbers</strong><span>On every page</span></a></li><li><a href="pdf.html#stamp-pdf"><strong>Stamp a PDF</strong><span>DRAFT, PAID or your own words</span></a></li></ul></div>
+      <div><h3>Change the format</h3><ul><li><a href="#png-to-svg" data-to="svg"><strong>PNG to SVG</strong><span>Redrawn as sharp shapes</span></a></li><li><a href="#svg-to-png" data-to="png"><strong>SVG to PNG</strong><span>At any size</span></a></li><li><a href="#png-to-jpg" data-to="jpg"><strong>PNG to JPG</strong><span>Smaller files for photos</span></a></li><li><a href="#jpg-to-png" data-to="png"><strong>JPG to PNG</strong><span>Keeps every pixel</span></a></li><li><a href="#webp-to-jpg" data-to="jpg"><strong>WebP to JPG</strong><span>Opens everywhere</span></a></li><li><a href="#to-webp" data-to="webp"><strong>Picture to WebP</strong><span>For websites</span></a></li><li><a href="#to-ico" data-to="ico"><strong>Make a browser icon</strong><span>ICO with four sizes</span></a></li><li><a href="#to-bmp" data-to="bmp"><strong>Picture to BMP</strong><span>For older Windows programs</span></a></li></ul></div>
+      <div><h3>Edit a picture</h3><ul><li><a href="passport.html"><strong>Passport or visa photo</strong><span>With guides for your head size</span></a></li><li><a href="#shrink" data-to="jpg" data-tool="limit"><strong>Shrink a photo</strong><span>Under a size you set, such as 200 KB</span></a></li><li><a href="#resize" data-tool="scale"><strong>Resize</strong><span>Pixels, mm, cm, inches or a ready-made size</span></a></li><li><a href="#crop-picture" data-tool="crop"><strong>Crop</strong><span>Any shape, or one for posts and stories</span></a></li><li><a href="#cut-out" data-to="png" data-tool="cut"><strong>Remove a plain background</strong><span>Saves a see-through PNG</span></a></li><li><a href="#watermark" data-tool="mark"><strong>Add a watermark</strong><span>Your name on every picture</span></a></li><li><a href="#light-and-colour" data-tool="light"><strong>Brighten or make it grey</strong><span>Light, contrast and colour</span></a></li></ul></div>
+    </div>
+  </section>
+
   <section id="guide">
     <h2>Which format should I pick?</h2>
     <dl>
@@ -159,18 +168,6 @@
       <div><dt>ICO</dt><dd>The small icon in a browser tab. Holds four sizes in one file.</dd></div>
       <div><dt>BMP</dt><dd>Older Windows programs that ask for it.</dd></div>
     </dl>
-    <h2>What else it can do</h2>
-    <dl>
-      <div><dt>Shrink</dt><dd>Set a limit such as 200 KB for JPG or WebP, for upload forms that reject big files.</dd></div>
-      <div><dt>Cut out</dt><dd>Remove a plain background and save a see-through PNG.</dd></div>
-      <div><dt>Crop</dt><dd>Drag a frame, or pick a shape for posts, stories and video covers.</dd></div>
-      <div><dt>Mark</dt><dd>Add your name to every picture before you share it.</dd></div>
-      <div><dt>Adjust</dt><dd>Change brightness, contrast and colour, or make it grey.</dd></div>
-      <div><dt>Resize</dt><dd>Choose pixels, mm, cm or inches, or a ready-made size for prints and social media.</dd></div>
-      <div><dt>ID photo</dt><dd><a href="passport.html">Make passport and visa photos</a> with guides for your head size.</dd></div>
-      <div><dt>PDFs</dt><dd><a href="pdf.html">Turn PDFs into pictures</a>, or join, split, reorder and shrink them.</dd></div>
-      <div><dt>Batch</dt><dd>Apply the same settings to many pictures and download them together.</dd></div>
-    </dl>
     <h2>Good to know</h2>
     <div class="notes">
       <p><strong>PNG to SVG redraws your picture as shapes.</strong> Logos and simple drawings come out best. A photo becomes a poster-style version of itself.</p>
@@ -179,7 +176,7 @@
     </div>
   </section>
 </main>
-<footer class="foot"><p>Convert My Picture</p><a href="passport.html">Passport photo</a><a href="pdf.html">PDF tools</a><a href="privacy.html">Privacy</a><a href="https://github.com/Sudee470/picture-swap">Source code</a></footer>
+<footer class="foot"><p>Convert My Picture</p><a href="passport.html">Passport photo</a><a href="pdf.html">PDF tools</a><a href="word.html">Word to PDF</a><a href="privacy.html">Privacy</a><a href="https://github.com/Sudee470/picture-swap">Source code</a></footer>
 <div id="drop" hidden><p>Drop to add your pictures</p></div>
 <input id="input" type="file" accept="image/*,.svg,.heic,.heif,.ico,.bmp" multiple hidden>
 <noscript><p style="padding:1rem">Convert My Picture needs JavaScript to convert pictures.</p></noscript>

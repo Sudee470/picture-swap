@@ -1,6 +1,6 @@
 # Convert My Picture
 
-A static website that converts pictures between formats. Everything runs in the browser, so pictures are never uploaded.
+A static website with tools for pictures, PDFs and Word files. Everything runs in the browser, so files are never uploaded.
 
 **Opens:** PNG, JPG, WebP, SVG, GIF (first frame), BMP, ICO, AVIF, and HEIC in Safari
 **Saves:** PNG, JPG, WebP, SVG, PDF, ICO, BMP
@@ -17,6 +17,9 @@ A static website that converts pictures between formats. Everything runs in the 
 - Set an exact size in pixels, mm, cm or inches, or use a ready-made print or social media size
 - Resize, rotate, flip, adjust brightness, contrast and colour, or add a watermark
 - Turn PDFs into pictures, and join, split, reorder, turn or shrink PDFs
+- Word (.docx) and text files to PDF, with selectable text, through the browser’s own “Save as PDF”
+- PDF to Word or plain text (words, headings and page breaks, without pictures or layout)
+- Page numbers and stamps for PDFs
 - Convert many pictures at once and download them as a ZIP or a single PDF
 
 ## Run it
@@ -35,8 +38,9 @@ Then open http://localhost:8000. To host it, upload the folder to any static hos
 | `privacy.html` | What happens to visitors’ pictures and data |
 | `passport.html`, `passport.js` | The passport photo maker |
 | `pdf.html`, `pdf-tool.js` | The PDF tools |
+| `word.html`, `word-tool.js` | Word to PDF: draws the document, breaks it into pages and prints it |
 | `common.js` | Code shared by the tools |
-| `vendor/` | [PDF.js](https://github.com/mozilla/pdf.js) 4.10.38 (Apache 2.0) and [pdf-lib](https://github.com/Hopding/pdf-lib) 1.17.1 (MIT), with their licences |
+| `vendor/` | [PDF.js](https://github.com/mozilla/pdf.js) 4.10.38 (Apache 2.0) and [pdf-lib](https://github.com/Hopding/pdf-lib) 1.17.1 (MIT), [docx-preview](https://github.com/VolodymyrBaydalka/docxjs) 0.4.1 (Apache 2.0) and [JSZip](https://github.com/Stuk/jszip) 3.10.2 (MIT), with their licences |
 | `app.js` | Opening, converting and saving pictures |
 | `trace.js` | Turns pixels into SVG shapes |
 | `font.woff2` | Red Hat Display, SIL Open Font License |

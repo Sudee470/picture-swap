@@ -49,7 +49,7 @@ async function addFiles(list) {
         item.w = item.img.naturalWidth; item.h = item.img.naturalHeight;
       }
     } catch (e) {
-      item.error = /\.hei[cf]$/i.test(item.name) ? 'This browser can’t open HEIC photos. Try Safari.' : /\.pdf$/i.test(item.name) ? 'This is a PDF. Open it on the PDF page instead.' : 'This file couldn’t be read as a picture.';
+      item.error = /\.hei[cf]$/i.test(item.name) ? 'This browser can’t open HEIC photos. Try Safari.' : /\.pdf$/i.test(item.name) ? 'This is a PDF. Open it on the PDF page instead.' : /\.docx?$/i.test(item.name) ? 'This is a Word document. Open it on the Word page instead.' : 'This file couldn’t be read as a picture.';
     }
   }
   if (!added.length) return;
@@ -434,12 +434,35 @@ $('save-all').onclick = async () => {
 };
 $('save-pdf').onclick = () => save(toPdf(good().map(f => f.result.page)), 'pictures.pdf');
 $('pick').onclick = $('add').onclick = () => $('input').click();
+/* ---------- The list of jobs ---------- */
+// A job picks the format and opens the right control. It waits here until there is a picture to work on
+let job = null;
+const pickFormat = f => { document.querySelector(`[name=format][value=${f}]`).checked = true; };
+function doJob() {
+  if (!job || !good().length) return;
+  const { to, tool } = job; job = null; closeCrop();
+  // Editing jobs keep the picture's own format where it can be saved
+  const own = (current.name.match(/\.(\w+)$/)?.[1] || '').toLowerCase().replace('jpeg', 'jpg');
+  pickFormat(to || (['png', 'jpg', 'webp', 'svg', 'bmp'].includes(own) && (own !== 'svg' || tool === 'crop' || tool === 'scale') ? own : 'png'));
+  if (tool === 'limit' || tool === 'cut') $(tool).checked = true;
+  const fold = tool && $(tool).closest('details'); if (fold) fold.open = true;
+  refresh();
+  if (tool === 'crop') $('crop').click();
+  else if (tool) { const row = $(tool === 'limit' ? 'limit-kb' : tool); row.focus({ preventScroll: true }); row.scrollIntoView({ block: 'center' }); }
+}
+document.querySelectorAll('#jobs [data-to], #jobs [data-tool]').forEach(a => a.onclick = e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault(); job = { ...a.dataset };
+  if (good().length) { $('work').scrollIntoView(); doJob(); } else $('input').click();
+});
+$('input').addEventListener('cancel', () => { job = null; });
+{ const a = location.hash.length > 1 && [...document.querySelectorAll('#jobs [data-to], #jobs [data-tool]')].find(a => a.hash === location.hash); if (a) { job = { ...a.dataset }; document.querySelector('.intro h1').textContent = a.querySelector('strong').textContent; } }
 $('input').onchange = e => { const l = [...e.target.files]; e.target.value = ''; startWith(l); };
 // SVGs start out converting to PNG, everything else to SVG
 function startWith(list) {
   if (!list.length) return;
   if (!files.length) document.querySelector(`[name=format][value=${list.every(f => /svg/.test(f.type) || /\.svg$/i.test(f.name)) ? 'png' : 'svg'}]`).checked = true;
-  return addFiles(list);
+  return addFiles(list).then(doJob);
 }
 let depth = 0;
 const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');

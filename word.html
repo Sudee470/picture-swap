@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'none' means this page is not able to send your document anywhere -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Word to PDF | Convert My Picture</title>
+<meta name="description" content="Turn a Word document into a PDF for free. The text stays sharp and searchable, and your document is never uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2007a' d='M16 3H9v4H5v5H2v8h3v5h4v4h7z'/%3E%3Cpath fill='%2300a0dc' d='M16 3a13 13 0 0 1 0 26z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#e2007a" d="M16 3H9v4H5v5H2v8h3v5h4v4h7z"/><path fill="#00a0dc" d="M16 3a13 13 0 0 1 0 26z"/></svg>Convert My Picture</a>
+  <nav aria-label="Tools"><a href="./">Convert</a><a href="passport.html">Passport photo</a><a href="pdf.html">PDF</a><a href="word.html" aria-current="page">Word</a></nav>
+</header>
+<main id="main">
+  <h1 class="pp-title">Word to PDF</h1>
+  <p class="lead">Open a Word document, check the pages, then save it as a PDF. Your document never leaves this device.</p>
+  <div class="pp">
+    <div>
+      <div id="empty" class="booth"><div class="empty">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="10" width="62" height="82" fill="#00a0dc"/><path fill="#e2007a" d="M48 30h44l18 18v64H48z"/><path fill="#ffd400" d="M92 30v18h18z"/><path stroke="#fff" stroke-width="5" d="M58 62h42M58 76h42M58 90h26"/></svg>
+        <button id="pick" class="btn main" type="button">Choose a Word document</button>
+        <p class="hint">Or drop one anywhere on this page. Works with .docx and .txt files.</p>
+      </div></div>
+      <div id="desk" hidden>
+        <div class="pdf-bar"><p id="count"></p><button id="more" class="btn" type="button">Open another</button></div>
+        <div id="paper-view"></div>
+      </div>
+      <p id="status" role="status"></p>
+    </div>
+    <div class="side">
+      <div class="group">
+        <h2>Save as PDF</h2>
+        <button id="print" class="btn main" type="button" data-act>Save as PDF</button>
+        <p class="hint">Your browser’s print window opens. Choose <strong>Save as PDF</strong> as the printer, then save.</p>
+      </div>
+      <div class="group">
+        <h2>Take something out</h2>
+        <button id="words" class="btn" type="button" data-act>Download the text</button>
+        <button id="media" class="btn" type="button" disabled>Download the pictures</button>
+      </div>
+    </div>
+  </div>
+  <section id="guide">
+    <h2>Good to know</h2>
+    <div class="notes">
+      <p><strong>Check the pages first.</strong> The preview is what you will get. Lines can break in different places than in Word, most often when this device doesn’t have the document’s font.</p>
+      <p><strong>Old .doc files won’t open.</strong> Open the file in Word, Pages or Google Docs, save it as .docx, then try again.</p>
+      <p><strong>Some things look simpler.</strong> Charts, text boxes and shapes may be missing or moved. Footnotes are placed at the end of their section.</p>
+    </div>
+  </section>
+</main>
+<footer class="foot"><p>Convert My Picture</p><a href="./">Convert pictures</a><a href="passport.html">Passport photo</a><a href="pdf.html">PDF tools</a><a href="privacy.html">Privacy</a><a href="https://github.com/Sudee470/picture-swap">Source code</a></footer>
+<div id="drop" hidden><p>Drop to open your document</p></div>
+<input id="input" type="file" accept=".docx,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
+<noscript><p style="padding:1rem">This page needs JavaScript to open documents.</p></noscript>
+<script src="common.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/docx-preview.min.js"></script>
+<script src="word-tool.js"></script>
+</body>
+</html>

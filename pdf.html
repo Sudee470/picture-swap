@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- connect-src 'self' lets the PDF reader load its own fonts from this site. Your files cannot be sent to any other site -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
-<title>PDF to JPG, join, split and shrink PDFs | Convert My Picture</title>
-<meta name="description" content="Turn PDF pages into JPG or PNG pictures, join PDFs and pictures, reorder, turn or remove pages, split and shrink. Free, and your files are never uploaded.">
+<title>PDF to JPG, PDF to Word, join, split and shrink PDFs | Convert My Picture</title>
+<meta name="description" content="Turn PDF pages into JPG or PNG pictures, a Word file or text. Join, split, reorder and shrink PDFs, and add page numbers or a stamp. Free, and your files are never uploaded.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2007a' d='M16 3H9v4H5v5H2v8h3v5h4v4h7z'/%3E%3Cpath fill='%2300a0dc' d='M16 3a13 13 0 0 1 0 26z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,11 +14,11 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#e2007a" d="M16 3H9v4H5v5H2v8h3v5h4v4h7z"/><path fill="#00a0dc" d="M16 3a13 13 0 0 1 0 26z"/></svg>Convert My Picture</a>
-  <nav aria-label="Tools"><a href="./">Convert</a><a href="passport.html">Passport photo</a><a href="pdf.html" aria-current="page">PDF</a></nav>
+  <nav aria-label="Tools"><a href="./">Convert</a><a href="passport.html">Passport photo</a><a href="pdf.html" aria-current="page">PDF</a><a href="word.html">Word</a></nav>
 </header>
 <main id="main">
-  <h1 class="pp-title">Work with PDFs</h1>
-  <p class="lead">Turn pages into pictures, join files, or reorder, turn, remove, split and shrink pages. Your files never leave this device.</p>
+  <h1 id="job-title" class="pp-title">Work with PDFs</h1>
+  <p class="lead"><span id="job-lead">Turn pages into pictures, Word or text. Join, split, reorder, number, stamp and shrink them.</span> Your files never leave this device.</p>
   <div class="pp">
     <div>
       <div id="empty" class="booth"><div class="empty">
@@ -33,22 +33,36 @@
       <p id="status" role="status"></p>
     </div>
     <div class="side">
-      <div class="group">
+      <div class="group" id="g-keep">
         <h2><label for="keep">Keep only some pages</label></h2>
         <form id="keep-form"><input id="keep" type="text" inputmode="text" autocomplete="off" placeholder="1-3, 5"><button class="btn" type="submit" data-act>Keep</button></form>
       </div>
-      <div class="group">
+      <div class="group" id="g-save">
         <h2>Save as PDF</h2>
         <button id="join" class="btn main" type="button" data-act>Download one PDF</button>
         <button id="apart" class="btn" type="button" data-act>One PDF for each page</button>
         <label id="fit-row" hidden>Paper for picture pages<select id="paper"><option value="">Same size as the picture</option><option value="595.28x841.89">A4</option><option value="612x792">Letter</option></select></label>
       </div>
-      <div class="group">
+      <div class="group" id="g-pics">
         <h2>Save as pictures</h2>
         <div class="pair"><select id="kind" aria-label="Picture format"><option value="jpg">JPG</option><option value="png">PNG</option></select><select id="dpi" aria-label="Picture quality"><option value="100">Small, 100 dpi</option><option value="150" selected>Medium, 150 dpi</option><option value="300">Large, 300 dpi</option></select></div>
         <button id="shoot" class="btn" type="button" data-act>Download pictures</button>
       </div>
-      <div class="group">
+      <div class="group" id="g-text">
+        <h2>Save the words</h2>
+        <button id="to-word" class="btn" type="button" data-act>Download Word file</button>
+        <button id="to-text" class="btn" type="button" data-act>Download plain text</button>
+        <p class="hint">Keeps the words, headings and page breaks. Pictures and layout are left out.</p>
+      </div>
+      <div class="group" id="g-marks">
+        <h2>Add to every page</h2>
+        <div class="checks"><label><input id="num" type="checkbox"> Page numbers</label></div>
+        <div class="pair" id="num-row" hidden><select id="num-look" aria-label="Page number style"><option value="n">1</option><option value="of">1 of 9</option><option value="page">Page 1 of 9</option></select><select id="num-place" aria-label="Page number position"><option value="b">Bottom middle</option><option value="br">Bottom right</option><option value="tr">Top right</option></select></div>
+        <label for="stamp">Stamp</label><input id="stamp" type="text" maxlength="60" autocomplete="off" placeholder="DRAFT">
+        <select id="stamp-look" aria-label="Stamp style"><option value="big">Large and faint, across the page</option><option value="small">Small, at the top left</option></select>
+        <p class="hint">Added to the PDFs and pictures you download. The previews don’t show them.</p>
+      </div>
+      <div class="group" id="g-small">
         <h2><label for="level">Make the PDF smaller</label></h2>
         <select id="level"><option value="150,.72">Good quality</option><option value="110,.6">Small</option><option value="80,.5">Smallest</option></select>
         <button id="shrink" class="btn" type="button" data-act>Download smaller PDF</button>
@@ -60,12 +74,13 @@
     <h2>Good to know</h2>
     <div class="notes">
       <p><strong>Joining keeps your text.</strong> “Download one PDF” copies the pages as they are, so they stay sharp and searchable.</p>
+      <p><strong>Scanned pages have no words to save.</strong> A scan is a picture of a page, so Word and text files would come out empty.</p>
       <p><strong>Locked PDFs won’t open.</strong> Remove the password in the program that made the file, then try again.</p>
       <p><strong>Filled forms keep their answers.</strong> The boxes can’t be edited afterwards, and digital signatures stop being valid.</p>
     </div>
   </section>
 </main>
-<footer class="foot"><p>Convert My Picture</p><a href="./">Convert pictures</a><a href="passport.html">Passport photo</a><a href="privacy.html">Privacy</a><a href="https://github.com/Sudee470/picture-swap">Source code</a></footer>
+<footer class="foot"><p>Convert My Picture</p><a href="./">Convert pictures</a><a href="passport.html">Passport photo</a><a href="word.html">Word to PDF</a><a href="privacy.html">Privacy</a><a href="https://github.com/Sudee470/picture-swap">Source code</a></footer>
 <div id="drop" hidden><p>Drop to add your files</p></div>
 <input id="input" type="file" accept="application/pdf,.pdf,image/*,.heic,.heif" multiple hidden>
 <noscript><p style="padding:1rem">This page needs JavaScript to open PDFs.</p></noscript>
