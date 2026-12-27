@@ -143,3 +143,6 @@ table { border-collapse: collapse; width: 100%; margin-top: 1.2rem; } th, td { t
 .jobs h3 { font-size: 1.25rem; font-weight: 900; padding-bottom: .6rem; border-bottom: 4px solid var(--cyan); } .jobs > :nth-child(2) h3 { border-color: var(--magenta); } .jobs > :nth-child(3) h3 { border-color: var(--yellow); }
 .jobs ul { list-style: none; padding: 0; } .jobs a { display: block; padding: .6rem 0; border-bottom: 2px solid var(--line); text-decoration: none; } .jobs a:hover { border-color: var(--ink); }
 .jobs strong { display: block; font-weight: 800; } .jobs a:hover strong { text-decoration: underline; text-underline-offset: 4px; } .jobs span { color: var(--soft); font-size: 1rem; }
+
+/* Guides */
+.prose ul, .prose ol { padding-left: 1.4rem; margin-top: .8rem; } .prose li { margin-top: .5rem; }

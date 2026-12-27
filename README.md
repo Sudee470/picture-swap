@@ -39,6 +39,8 @@ Then open http://localhost:8000. To host it, upload the folder to any static hos
 | `passport.html`, `passport.js` | The passport photo maker |
 | `pdf.html`, `pdf-tool.js` | The PDF tools |
 | `word.html`, `word-tool.js` | Word to PDF: draws the document, breaks it into pages and prints it |
+| `about.html`, `png-or-jpg.html`, `shrink-a-photo.html`, `passport-photo-tips.html` | About page and guides |
+| `sitemap.xml`, `robots.txt` | Help search engines find the pages |
 | `404.html` | Shown for addresses that don’t exist |
 | `common.js` | Code shared by the tools |
 | `vendor/` | [PDF.js](https://github.com/mozilla/pdf.js) 4.10.38 (Apache 2.0) and [pdf-lib](https://github.com/Hopding/pdf-lib) 1.17.1 (MIT), [docx-preview](https://github.com/VolodymyrBaydalka/docxjs) 0.4.1 (Apache 2.0) and [JSZip](https://github.com/Stuk/jszip) 3.10.2 (MIT), with their licences |
