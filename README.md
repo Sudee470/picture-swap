@@ -1,4 +1,4 @@
-# Picture Swap
+# Convert My Picture
 
 A static website that converts pictures between formats. Everything runs in the browser, so pictures are never uploaded.
 

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- connect-src 'none' means this page is not able to send your pictures anywhere -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Picture Swap | Convert PNG, SVG, JPG and more</title>
+<title>Convert My Picture | PNG, SVG, JPG and more</title>
 <meta name="description" content="Convert pictures between PNG, SVG, JPG, WebP, PDF, ICO and BMP for free. Crop, shrink, remove plain backgrounds and add a watermark. Everything happens in your browser, so your pictures are never uploaded.">
-<meta property="og:title" content="Picture Swap">
+<meta property="og:title" content="Convert My Picture">
 <meta property="og:description" content="Convert pictures between PNG, SVG, JPG and more. Nothing is uploaded.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2007a' d='M16 3H9v4H5v5H2v8h3v5h4v4h7z'/%3E%3Cpath fill='%2300a0dc' d='M16 3a13 13 0 0 1 0 26z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -15,7 +15,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="./"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#e2007a" d="M16 3H9v4H5v5H2v8h3v5h4v4h7z"/><path fill="#00a0dc" d="M16 3a13 13 0 0 1 0 26z"/></svg>Picture Swap</a>
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#e2007a" d="M16 3H9v4H5v5H2v8h3v5h4v4h7z"/><path fill="#00a0dc" d="M16 3a13 13 0 0 1 0 26z"/></svg>Convert My Picture</a>
   <nav aria-label="Tools"><a href="./" aria-current="page">Convert</a><a href="passport.html">Passport photo</a></nav>
   <button id="add" class="btn" type="button" hidden>Add pictures</button>
 </header>
@@ -23,7 +23,7 @@
 <main id="main">
   <section id="start">
     <div class="intro">
-      <h1>Swap any picture into the format you need</h1>
+      <h1>Convert any picture into the format you need</h1>
       <p>PNG to SVG, SVG to PNG, and JPG, WebP, PDF, ICO and BMP too. Your pictures never leave this device.</p>
       <div class="actions">
         <button id="pick" class="btn main" type="button">Choose pictures</button>
@@ -178,10 +178,10 @@
     </div>
   </section>
 </main>
-<footer class="foot"><p>Picture Swap</p><a href="passport.html">Passport photo</a><a href="privacy.html">Privacy</a><a href="https://github.com/Sudee470/picture-swap">Source code</a></footer>
+<footer class="foot"><p>Convert My Picture</p><a href="passport.html">Passport photo</a><a href="privacy.html">Privacy</a><a href="https://github.com/Sudee470/picture-swap">Source code</a></footer>
 <div id="drop" hidden><p>Drop to add your pictures</p></div>
 <input id="input" type="file" accept="image/*,.svg,.heic,.heif,.ico,.bmp" multiple hidden>
-<noscript><p style="padding:1rem">Picture Swap needs JavaScript to convert pictures.</p></noscript>
+<noscript><p style="padding:1rem">Convert My Picture needs JavaScript to convert pictures.</p></noscript>
 <script src="common.js"></script>
 <script src="trace.js"></script>
 <script src="app.js"></script>
