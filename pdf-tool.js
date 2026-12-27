@@ -296,7 +296,8 @@ const JOBS = {
 };
 const plainTitle = document.title, plainHead = $('job-title').textContent, plainLead = $('job-lead').textContent;
 function arrive() {
-  const [head, lead, group, button] = JOBS[location.hash.slice(1)] || [], side = document.querySelector('.side');
+  // The job comes from the address, or from the page itself, which then has its own heading
+  const named = JOBS[location.hash.slice(1)], [head, lead] = named || [], [, , group, button] = named || JOBS[document.body.dataset.job] || [], side = document.querySelector('.side');
   $('job-title').textContent = head || plainHead; $('job-lead').textContent = lead || plainLead; document.title = head ? head + ' | Convert My Picture' : plainTitle;
   for (const id of [group, ...['g-keep', 'g-save', 'g-pics', 'g-text', 'g-marks', 'g-small'].sort((a, b) => group === 'g-marks' ? (b === 'g-save') - (a === 'g-save') : 0).filter(g => g !== group)]) if (id) side.append($(id));
   document.querySelectorAll('.side .btn').forEach(b => b.classList.toggle('main', b.id === (button || 'join')));

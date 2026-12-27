@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- Made by make-pages.py from pdf.html. Change it there -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-5485156668753678">
+<!-- connect-src 'self' lets the PDF reader load its own fonts from this site. Your files cannot be sent to any other site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>PDF to JPG converter, free | Convert My Picture</title>
+<meta name="description" content="Turn each PDF page into a JPG or PNG picture at 100, 150 or 300 dpi. Free, no account, and your PDF is never uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2007a' d='M16 3H9v4H5v5H2v8h3v5h4v4h7z'/%3E%3Cpath fill='%2300a0dc' d='M16 3a13 13 0 0 1 0 26z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<!-- search -->
+<link rel="canonical" href="https://convertmypicture.pages.dev/pdf-to-jpg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Convert My Picture">
+<meta property="og:title" content="PDF to JPG converter, free">
+<meta property="og:description" content="Turn each PDF page into a JPG or PNG picture at 100, 150 or 300 dpi. Free, no account, and your PDF is never uploaded.">
+<meta property="og:url" content="https://convertmypicture.pages.dev/pdf-to-jpg">
+<meta property="og:image" content="https://convertmypicture.pages.dev/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "PDF to JPG converter", "url": "https://convertmypicture.pages.dev/pdf-to-jpg", "description": "Turn each PDF page into a JPG or PNG picture at 100, 150 or 300 dpi. Free, no account, and your PDF is never uploaded.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}</script>
+<!-- /search -->
+</head>
+<body data-job="jpg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#e2007a" d="M16 3H9v4H5v5H2v8h3v5h4v4h7z"/><path fill="#00a0dc" d="M16 3a13 13 0 0 1 0 26z"/></svg>Convert My Picture</a>
+  <nav aria-label="Tools"><a href="./">Convert</a><a href="passport.html">Passport photo</a><a href="pdf.html" aria-current="true">PDF</a><a href="word.html">Word</a></nav>
+</header>
+<main id="main">
+  <h1 id="job-title" class="pp-title">PDF to JPG</h1>
+  <p class="lead"><span id="job-lead">Choose a PDF, then press “Download pictures”. You get one picture for each page.</span> Your files never leave this device.</p>
+  <div class="pp">
+    <div>
+      <div id="empty" class="booth"><div class="empty">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="10" width="62" height="82" fill="#00a0dc"/><rect x="28" y="20" width="62" height="82" fill="#e2007a"/><rect x="48" y="30" width="62" height="82" fill="#ffd400"/><path stroke="#14161f" stroke-width="5" d="M58 50h42M58 66h42M58 82h26"/></svg>
+        <button id="pick" class="btn main" type="button">Choose PDFs or pictures</button>
+        <p class="hint">Or drop them anywhere on this page.</p>
+      </div></div>
+      <div id="desk" hidden>
+        <div class="pdf-bar"><p id="count"></p><button id="undo" class="btn" type="button" disabled>Undo</button><button id="more" class="btn" type="button">Add files</button><button id="clear" class="btn" type="button">Clear all</button></div>
+        <ul id="pages" aria-label="Pages"></ul>
+      </div>
+      <p id="status" role="status"></p>
+    </div>
+    <div class="side">
+      <div class="group" id="g-keep">
+        <h2><label for="keep">Keep only some pages</label></h2>
+        <form id="keep-form"><input id="keep" type="text" inputmode="text" autocomplete="off" placeholder="1-3, 5"><button class="btn" type="submit" data-act>Keep</button></form>
+      </div>
+      <div class="group" id="g-save">
+        <h2>Save as PDF</h2>
+        <button id="join" class="btn main" type="button" data-act>Download one PDF</button>
+        <button id="apart" class="btn" type="button" data-act>One PDF for each page</button>
+        <label id="fit-row" hidden>Paper for picture pages<select id="paper"><option value="">Same size as the picture</option><option value="595.28x841.89">A4</option><option value="612x792">Letter</option></select></label>
+      </div>
+      <div class="group" id="g-pics">
+        <h2>Save as pictures</h2>
+        <div class="pair"><select id="kind" aria-label="Picture format"><option value="jpg">JPG</option><option value="png">PNG</option></select><select id="dpi" aria-label="Picture quality"><option value="100">Small, 100 dpi</option><option value="150" selected>Medium, 150 dpi</option><option value="300">Large, 300 dpi</option></select></div>
+        <button id="shoot" class="btn" type="button" data-act>Download pictures</button>
+      </div>
+      <div class="group" id="g-text">
+        <h2>Save the words</h2>
+        <button id="to-word" class="btn" type="button" data-act>Download Word file</button>
+        <button id="to-text" class="btn" type="button" data-act>Download plain text</button>
+        <p class="hint">Keeps the words, headings and page breaks. Pictures and layout are left out.</p>
+      </div>
+      <div class="group" id="g-marks">
+        <h2>Add to every page</h2>
+        <div class="checks"><label><input id="num" type="checkbox"> Page numbers</label></div>
+        <div class="pair" id="num-row" hidden><select id="num-look" aria-label="Page number style"><option value="n">1</option><option value="of">1 of 9</option><option value="page">Page 1 of 9</option></select><select id="num-place" aria-label="Page number position"><option value="b">Bottom middle</option><option value="br">Bottom right</option><option value="tr">Top right</option></select></div>
+        <label for="stamp">Stamp</label><input id="stamp" type="text" maxlength="60" autocomplete="off" placeholder="DRAFT">
+        <select id="stamp-look" aria-label="Stamp style"><option value="big">Large and faint, across the page</option><option value="small">Small, at the top left</option></select>
+        <p class="hint">Added to the PDFs and pictures you download. The previews don’t show them.</p>
+      </div>
+      <div class="group" id="g-small">
+        <h2><label for="level">Make the PDF smaller</label></h2>
+        <select id="level"><option value="150,.72">Good quality</option><option value="110,.6">Small</option><option value="80,.5">Smallest</option></select>
+        <button id="shrink" class="btn" type="button" data-act>Download smaller PDF</button>
+        <p class="hint">Best for scans. Pages become pictures, so text can’t be selected or searched afterwards.</p>
+      </div>
+    </div>
+  </div>
+  <section id="guide">
+    <h2>How to do it</h2>
+    <ol class="steps"><li>Choose your PDF. Every page appears as a small preview.</li><li>Remove the pages you don’t need, or type the ones to keep, such as 1-3, 5.</li><li>Pick JPG or PNG and a quality, then press “Download pictures”. Several pages arrive together in a ZIP file.</li></ol>
+    <h2>Good to know</h2>
+    <div class="notes">
+      <div><h3>Which quality to pick</h3><p>150 dpi suits reading on a screen or sending in a message. Choose 300 dpi if the pictures will be printed or have small text. 100 dpi gives the smallest files.</p></div>
+      <div><h3>JPG or PNG?</h3><p>JPG is smaller and works well for scans and pages with photos. PNG keeps letters and thin lines sharper, so it suits text and diagrams.</p></div>
+      <div><h3>What changes</h3><p>The words become part of the picture, so they can’t be selected or searched any more. Keep the PDF if you need the text, or <a href="pdf-to-word.html">turn it into a Word file</a> instead.</p></div>
+    </div>
+    <h2>Your files stay private</h2>
+    <p class="wide">Everything happens in your browser. Nothing is uploaded, there is no account, and no watermark is added. <a href="about.html">Read how it works</a>.</p>
+    <h2>Related tools</h2>
+    <ul class="related"><li><a href="jpg-to-pdf.html">JPG to PDF</a></li><li><a href="merge-pdf.html">Merge PDFs</a></li><li><a href="split-pdf.html">Split a PDF</a></li><li><a href="compress-pdf.html">Compress a PDF</a></li><li><a href="pdf-to-word.html">PDF to Word</a></li><li><a href="word.html">Word to PDF</a></li></ul>
+  </section>
+</main>
+<footer class="foot"><p>Convert My Picture</p><a href="./">Convert pictures</a><a href="passport.html">Passport photo</a><a href="word.html">Word to PDF</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/Sudee470/picture-swap">Source code</a></footer>
+<div id="drop" hidden><p>Drop to add your files</p></div>
+<input id="input" type="file" accept="application/pdf,.pdf,image/*,.heic,.heif" multiple hidden>
+<noscript><p style="padding:1rem">This page needs JavaScript to open PDFs.</p></noscript>
+<script src="common.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="pdf-tool.js" type="module"></script>
+</body>
+</html>

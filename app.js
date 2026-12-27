@@ -456,11 +456,13 @@ document.querySelectorAll('#jobs [data-to], #jobs [data-tool]').forEach(a => a.o
   if (good().length) { $('work').scrollIntoView(); doJob(); } else $('input').click();
 });
 $('input').addEventListener('cancel', () => { job = null; });
-{ const a = location.hash.length > 1 && [...document.querySelectorAll('#jobs [data-to], #jobs [data-tool]')].find(a => a.hash === location.hash); if (a) { job = { ...a.dataset }; document.querySelector('.intro h1').textContent = a.querySelector('strong').textContent; } }
+{ const a = location.hash.length > 1 && [...document.querySelectorAll('#jobs [data-to], #jobs [data-tool]')].find(a => a.dataset.job === location.hash.slice(1)); if (a) { job = { ...a.dataset }; document.querySelector('.intro h1').textContent = a.querySelector('strong').textContent; } }
 $('input').onchange = e => { const l = [...e.target.files]; e.target.value = ''; startWith(l); };
 // SVGs start out converting to PNG, everything else to SVG
 function startWith(list) {
   if (!list.length) return;
+  // A page made for one job, such as png-to-jpg.html, starts with that job
+  if (!files.length && !job && document.body.dataset.job) job = { ...document.querySelector(`#jobs [data-job="${document.body.dataset.job}"]`)?.dataset };
   if (!files.length) document.querySelector(`[name=format][value=${list.every(f => /svg/.test(f.type) || /\.svg$/i.test(f.name)) ? 'png' : 'svg'}]`).checked = true;
   return addFiles(list).then(doJob);
 }

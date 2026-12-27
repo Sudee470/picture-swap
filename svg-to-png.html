@@ -1,0 +1,194 @@
+<!doctype html>
+<!-- Made by make-pages.py from index.html. Change it there -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-5485156668753678">
+<!-- connect-src 'none' means this page is not able to send your pictures anywhere -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>SVG to PNG converter, free | Convert My Picture</title>
+<meta name="description" content="Turn an SVG into a sharp PNG at any size, with a see-through background. Convert several at once. Free, with no upload.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2007a' d='M16 3H9v4H5v5H2v8h3v5h4v4h7z'/%3E%3Cpath fill='%2300a0dc' d='M16 3a13 13 0 0 1 0 26z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<!-- search -->
+<link rel="canonical" href="https://convertmypicture.pages.dev/svg-to-png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Convert My Picture">
+<meta property="og:title" content="SVG to PNG converter, free">
+<meta property="og:description" content="Turn an SVG into a sharp PNG at any size, with a see-through background. Convert several at once. Free, with no upload.">
+<meta property="og:url" content="https://convertmypicture.pages.dev/svg-to-png">
+<meta property="og:image" content="https://convertmypicture.pages.dev/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "SVG to PNG converter", "url": "https://convertmypicture.pages.dev/svg-to-png", "description": "Turn an SVG into a sharp PNG at any size, with a see-through background. Convert several at once. Free, with no upload.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}}</script>
+<!-- /search -->
+</head>
+<body data-job="svg-to-png">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#e2007a" d="M16 3H9v4H5v5H2v8h3v5h4v4h7z"/><path fill="#00a0dc" d="M16 3a13 13 0 0 1 0 26z"/></svg>Convert My Picture</a>
+  <nav aria-label="Tools"><a href="./" aria-current="true">Convert</a><a href="passport.html">Passport photo</a><a href="pdf.html">PDF</a><a href="word.html">Word</a></nav>
+  <button id="add" class="btn" type="button" hidden>Add pictures</button>
+</header>
+
+<main id="main">
+  <section id="start">
+    <div class="intro">
+      <h1>SVG to PNG</h1>
+      <p>Choose the size you need and get a sharp, see-through PNG. Your file never leaves this device.</p>
+      <div class="actions">
+        <button id="pick" class="btn main" type="button">Choose pictures</button>
+        <button id="sample" class="btn" type="button">Try a sample</button>
+      </div>
+      <p class="hint">You can also drop pictures anywhere on this page, or paste one.</p>
+    </div>
+    <svg id="flower" viewBox="0 0 400 400" role="img" aria-label="A flower, half made of pixels and half made of smooth shapes"></svg>
+  </section>
+
+  <section id="work" hidden aria-label="Converter">
+    <div class="stage">
+      <div id="view" class="view">
+        <img id="before" alt="Original picture">
+        <img id="after" alt="Converted picture">
+        <div id="split" aria-hidden="true"></div>
+        <div id="cropper" hidden><img id="crop-img" alt="Original picture, ready to crop"><div id="crop-box" tabindex="0" role="group" aria-label="Crop area. Arrow keys move it, Shift and arrow keys resize it"><i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i></div></div>
+        <span class="tag left">Before</span><span class="tag right">After</span>
+        <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Compare before and after">
+      </div>
+      <div id="crop-bar" class="crop-bar" hidden>
+        <select id="ratio" aria-label="Crop shape"><option value="0">Any shape</option><option value="1">Square</option><option value="0.8">Portrait post, 4:5</option><option value="0.5625">Story, 9:16</option><option value="1.7778">Wide, 16:9</option><option value="1.5">Photo, 3:2</option><option value="1.3333">Classic, 4:3</option></select>
+        <button id="crop-ok" class="btn main" type="button">Crop</button>
+        <button id="crop-all" class="btn" type="button">Crop all to this shape</button>
+        <button id="crop-none" class="btn" type="button">Use the whole picture</button>
+        <button id="crop-cancel" class="btn" type="button">Cancel</button>
+      </div>
+      <p id="status" role="status"></p>
+      <ul id="files" aria-label="Your pictures"></ul>
+    </div>
+
+    <form id="panel">
+      <fieldset>
+        <legend>Convert to</legend>
+        <div id="formats" class="formats"></div>
+        <p id="about" class="hint"></p>
+      </fieldset>
+
+      <fieldset data-for="svg">
+        <legend>SVG style</legend>
+        <select id="style" aria-label="SVG style">
+          <option value="flat">Logo or drawing</option>
+          <option value="photo">Photo, as a poster</option>
+          <option value="mono">Black and white</option>
+          <option value="embed">Keep the photo as it is</option>
+        </select>
+        <div id="colour-row"><label for="colours">Colours <output id="colours-out"></output></label><input id="colours" type="range" min="2" max="48" value="8"></div>
+        <div id="detail-row"><label for="detail">Detail <output id="detail-out"></output></label><input id="detail" type="range" min="1" max="5" value="3"></div>
+        <p id="style-note" class="hint"></p>
+      </fieldset>
+
+      <fieldset data-for="jpg webp pdf">
+        <legend><label for="quality">Quality <output id="quality-out"></output></label></legend>
+        <input id="quality" type="range" min="10" max="100" step="5" value="85">
+        <div class="checks" data-for="jpg webp"><label><input id="limit" type="checkbox"> Keep each file under</label><label><input id="limit-kb" type="number" min="5" max="50000" value="200" inputmode="numeric" aria-label="Largest file size in kilobytes"> KB</label></div>
+      </fieldset>
+
+      <fieldset data-for="png jpg webp svg pdf bmp">
+        <legend>Size</legend>
+        <select id="scale" aria-label="Size">
+          <option value="1">Original size</option><option value="0.75">75%</option><option value="0.5">50%</option><option value="0.25">25%</option><option value="2">Double</option><option value="4">4 times</option>
+          <option value="custom">Set the width</option><option value="exact">Set the exact size</option>
+          <optgroup label="Social media"><option value="1080x1080">Square post, 1080 × 1080</option><option value="1080x1350">Portrait post, 1080 × 1350</option><option value="1080x1920">Story, 1080 × 1920</option><option value="1280x720">Video cover, 1280 × 720</option><option value="1584x396">LinkedIn banner, 1584 × 396</option><option value="400x400">Profile picture, 400 × 400</option></optgroup>
+          <optgroup label="Prints"><option value="1200x1800x300">4 × 6 inches</option><option value="1500x2100x300">5 × 7 inches</option><option value="2400x3000x300">8 × 10 inches</option><option value="1748x2480x300">A5 paper</option><option value="2480x3508x300">A4 paper</option><option value="2550x3300x300">Letter paper</option></optgroup>
+        </select>
+        <label id="width-wrap" class="below" hidden><input id="width" type="number" min="1" max="12000" value="1200" inputmode="numeric" aria-label="Width in pixels"> pixels wide</label>
+        <div id="exact-wrap" class="below exact" hidden>
+          <label>Width<input id="ew" type="number" min="0.1" step="any" value="800" inputmode="decimal"></label><label>Height<input id="eh" type="number" min="0.1" step="any" value="600" inputmode="decimal"></label>
+          <label>Unit<select id="unit"><option value="px">pixels</option><option value="mm">mm</option><option value="cm">cm</option><option value="in">inches</option></select></label>
+          <label id="dpi-wrap">Print quality<select id="dpi"><option value="150">150 dpi</option><option value="300" selected>300 dpi</option><option value="600">600 dpi</option></select></label>
+        </div>
+        <label id="fit-wrap" class="below" hidden>If the shape is different<select id="fit"><option value="cover">Trim the edges to fill it</option><option value="contain">Show the whole picture</option><option value="stretch">Stretch to fit</option></select></label>
+        <p class="hint">Need an ID picture? <a href="passport.html">Make a passport photo</a></p>
+      </fieldset>
+
+      <details open>
+        <summary>Crop, turn and flip</summary>
+        <div class="tools">
+          <button id="crop" class="btn wide" type="button">Crop</button>
+          <button class="btn" type="button" data-turn="-90">Turn left</button><button class="btn" type="button" data-turn="90">Turn right</button>
+          <button class="btn" type="button" data-flip="x" aria-pressed="false">Flip sideways</button><button class="btn" type="button" data-flip="y" aria-pressed="false">Flip over</button>
+        </div>
+      </details>
+
+      <details>
+        <summary>Background</summary>
+        <div class="checks">
+          <label><input id="cut" type="checkbox"> Remove a plain background</label>
+        </div>
+        <div id="cut-row" hidden><label for="cut-amount">How much to remove <output id="cut-out"></output></label><input id="cut-amount" type="range" min="1" max="100" value="25"><p class="hint">Works on backgrounds of one colour, like a logo on white.</p></div>
+        <div class="checks">
+          <label><input id="fill" type="checkbox"> Fill see-through areas</label>
+          <input id="fill-colour" type="color" value="#ffffff" aria-label="Background colour">
+        </div>
+        <p id="fill-note" class="hint" data-for="jpg pdf bmp">This format can’t be see-through, so empty areas are always filled.</p>
+      </details>
+
+      <details>
+        <summary>Light and colour</summary>
+        <label for="light">Brightness <output id="light-out"></output></label><input id="light" type="range" min="-100" max="100" value="0">
+        <label for="contrast">Contrast <output id="contrast-out"></output></label><input id="contrast" type="range" min="-100" max="100" value="0">
+        <label for="vivid">Colour strength <output id="vivid-out"></output></label><input id="vivid" type="range" min="-100" max="100" value="0">
+        <div class="checks"><label><input id="grey" type="checkbox"> Make it grey</label></div>
+      </details>
+
+      <details>
+        <summary>Watermark</summary>
+        <label for="mark">Your text</label><input id="mark" type="text" maxlength="80" autocomplete="off" placeholder="© Your name">
+        <div class="pair"><select id="mark-place" aria-label="Watermark position"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="mid">Middle</option><option value="tile">All over</option></select></div>
+        <label for="mark-strength">Strength <output id="mark-out"></output></label><input id="mark-strength" type="range" min="10" max="100" step="5" value="60">
+      </details>
+
+      <div class="save">
+        <button id="save" class="btn main" type="button" disabled>Download</button>
+      </div>
+      <div class="save more">
+        <button id="copy" class="btn" type="button" hidden>Copy</button>
+        <button id="save-all" class="btn" type="button" hidden>Download all as a ZIP</button>
+        <button id="save-pdf" class="btn" type="button" hidden>Download as one PDF</button>
+        <button id="defaults" class="plain" type="button">Reset all settings</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="jobs">
+    <h2>What do you need to do?</h2>
+    <div class="jobs">
+      <div><h3>PDF and Word</h3><ul><li><a href="pdf-to-jpg.html"><strong>PDF to JPG</strong><span>One picture for each page</span></a></li><li><a href="word.html"><strong>Word to PDF</strong><span>From a .docx file</span></a></li><li><a href="pdf-to-word.html"><strong>PDF to Word</strong><span>The words, ready to edit</span></a></li><li><a href="jpg-to-pdf.html"><strong>JPG to PDF</strong><span>Pictures into one document</span></a></li><li><a href="pdf.html#text"><strong>PDF to text</strong><span>Just the words</span></a></li><li><a href="merge-pdf.html"><strong>Merge PDFs</strong><span>Several files into one</span></a></li><li><a href="split-pdf.html"><strong>Split a PDF</strong><span>Keep some pages, or separate them all</span></a></li><li><a href="pdf.html#organise"><strong>Reorder and remove pages</strong><span>Turn them too</span></a></li><li><a href="compress-pdf.html"><strong>Compress a PDF</strong><span>Smaller files to send</span></a></li><li><a href="pdf.html#numbers"><strong>Add page numbers</strong><span>On every page</span></a></li><li><a href="pdf.html#stamp-pdf"><strong>Stamp a PDF</strong><span>DRAFT, PAID or your own words</span></a></li></ul></div>
+      <div><h3>Change the format</h3><ul><li><a href="png-to-svg.html" data-job="png-to-svg" data-to="svg"><strong>PNG to SVG</strong><span>Redrawn as sharp shapes</span></a></li><li><a href="svg-to-png.html" data-job="svg-to-png" data-to="png"><strong>SVG to PNG</strong><span>At any size</span></a></li><li><a href="png-to-jpg.html" data-job="png-to-jpg" data-to="jpg"><strong>PNG to JPG</strong><span>Smaller files for photos</span></a></li><li><a href="jpg-to-png.html" data-job="jpg-to-png" data-to="png"><strong>JPG to PNG</strong><span>Keeps every pixel</span></a></li><li><a href="webp-to-jpg.html" data-job="webp-to-jpg" data-to="jpg"><strong>WebP to JPG</strong><span>Opens everywhere</span></a></li><li><a href="#to-webp" data-job="to-webp" data-to="webp"><strong>Picture to WebP</strong><span>For websites</span></a></li><li><a href="#to-ico" data-job="to-ico" data-to="ico"><strong>Make a browser icon</strong><span>ICO with four sizes</span></a></li><li><a href="#to-bmp" data-job="to-bmp" data-to="bmp"><strong>Picture to BMP</strong><span>For older Windows programs</span></a></li></ul></div>
+      <div><h3>Edit a picture</h3><ul><li><a href="passport.html"><strong>Passport or visa photo</strong><span>With guides for your head size</span></a></li><li><a href="compress-image.html" data-job="shrink" data-to="jpg" data-tool="limit"><strong>Compress an image</strong><span>Under a size you set, such as 200 KB</span></a></li><li><a href="resize-image.html" data-job="resize" data-tool="scale"><strong>Resize an image</strong><span>Pixels, mm, cm, inches or a ready-made size</span></a></li><li><a href="#crop-picture" data-job="crop-picture" data-tool="crop"><strong>Crop</strong><span>Any shape, or one for posts and stories</span></a></li><li><a href="#cut-out" data-job="cut-out" data-to="png" data-tool="cut"><strong>Remove a plain background</strong><span>Saves a see-through PNG</span></a></li><li><a href="#watermark" data-job="watermark" data-tool="mark"><strong>Add a watermark</strong><span>Your name on every picture</span></a></li><li><a href="#light-and-colour" data-job="light-and-colour" data-tool="light"><strong>Brighten or make it grey</strong><span>Light, contrast and colour</span></a></li></ul></div>
+    </div>
+  </section>
+
+  <section id="guide">
+    <h2>How to do it</h2>
+    <ol class="steps"><li>Choose one or more SVG files.</li><li>Under Size, pick double, 4 times, a width in pixels, or an exact size.</li><li>Download the PNG, or all of them together as a ZIP file.</li></ol>
+    <h2>Good to know</h2>
+    <div class="notes">
+      <div><h3>Pick the size before you convert</h3><p>An SVG has no fixed size, so a large PNG is as sharp as a small one. Making a small PNG bigger later will blur it. Convert again from the SVG instead.</p></div>
+      <div><h3>Keeping it see-through</h3><p>Empty areas stay see-through in the PNG. If you need a solid background, tick “Fill see-through areas” and choose a colour.</p></div>
+      <div><h3>If the letters look different</h3><p>Some SVGs use a font without including it. Ask the designer for a version with the text turned into outlines, and it will look the same everywhere.</p></div>
+    </div>
+    <h2>Your files stay private</h2>
+    <p class="wide">Everything happens in your browser. Nothing is uploaded, there is no account, and no watermark is added. <a href="about.html">Read how it works</a>.</p>
+    <h2>Related tools</h2>
+    <ul class="related"><li><a href="png-to-jpg.html">PNG to JPG</a></li><li><a href="jpg-to-png.html">JPG to PNG</a></li><li><a href="webp-to-jpg.html">WebP to JPG</a></li><li><a href="png-to-svg.html">PNG to SVG</a></li><li><a href="compress-image.html">Compress an image</a></li><li><a href="resize-image.html">Resize an image</a></li></ul>
+  </section>
+</main>
+<footer class="foot"><p>Convert My Picture</p><a href="passport.html">Passport photo</a><a href="pdf.html">PDF tools</a><a href="word.html">Word to PDF</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://github.com/Sudee470/picture-swap">Source code</a></footer>
+<div id="drop" hidden><p>Drop to add your pictures</p></div>
+<input id="input" type="file" accept="image/*,.svg,.heic,.heif,.ico,.bmp" multiple hidden>
+<noscript><p style="padding:1rem">Convert My Picture needs JavaScript to convert pictures.</p></noscript>
+<script src="common.js"></script>
+<script src="trace.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

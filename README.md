@@ -40,6 +40,8 @@ Then open http://localhost:8000. To host it, upload the folder to any static hos
 | `pdf.html`, `pdf-tool.js` | The PDF tools |
 | `word.html`, `word-tool.js` | Word to PDF: draws the document, breaks it into pages and prints it |
 | `about.html`, `png-or-jpg.html`, `shrink-a-photo.html`, `passport-photo-tips.html` | About page and guides |
+| `pdf-to-jpg.html`, `png-to-svg.html` and 11 more | One page for each popular tool, written by `make-pages.py` |
+| `make-pages.py` | Makes those pages, the search tags on every page, and `sitemap.xml`. Run it after changing `index.html` or `pdf.html` |
 | `sitemap.xml`, `robots.txt` | Help search engines find the pages |
 | `ads.txt` | Tells advertisers which AdSense account belongs to this site |
 | `404.html` | Shown for addresses that don’t exist |
