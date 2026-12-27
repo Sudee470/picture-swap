@@ -121,3 +121,14 @@ a { color: inherit; text-underline-offset: 3px; }
 .rules { max-width: 1240px; } .rules ul { padding-left: 1.2rem; margin-top: 1rem; max-width: 68ch; } .rules li { margin-top: .5rem; }
 table { border-collapse: collapse; width: 100%; margin-top: 1.2rem; } th, td { text-align: left; padding: .7rem 1rem .7rem 0; border-bottom: 2px solid var(--line); vertical-align: top; } .scroll { overflow-x: auto; }
 .pp-title { font-size: clamp(2.3rem, 4.6vw, 3.6rem); font-weight: 900; padding-top: .8rem; } .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* PDF tools */
+#pages { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: .8rem; }
+.sheet { background: var(--card); border: 2px solid var(--line); border-radius: 6px; padding: .6rem; display: grid; grid-template-rows: 190px auto auto; gap: .4rem; min-width: 0; }
+.sheet[draggable=true] { cursor: grab; } .sheet.over { border-color: var(--magenta); } .sheet.held { opacity: .4; }
+.sheet .pic { display: grid; place-items: center; min-height: 0; background: var(--page); border-radius: 3px; overflow: hidden; } .sheet canvas { max-width: 100%; max-height: 190px; background: #fff; box-shadow: 0 1px 4px rgb(10 12 20 / .3); transition: transform .2s; }
+.sheet p { font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sheet p b { font-size: 1.05rem; }
+.sheet div:last-child { display: grid; grid-template-columns: repeat(2, 1fr); gap: .3rem; } .sheet button { min-height: 44px; border: 2px solid var(--line); border-radius: 4px; background: none; font-weight: 700; font-size: .95rem; cursor: pointer; } .sheet button:hover:not(:disabled) { border-color: var(--ink); } .sheet button:disabled { opacity: .35; cursor: default; }
+.pdf-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .9rem; } .pdf-bar p { margin-right: auto; font-weight: 700; }
+#keep-form { display: flex; gap: .5rem; } #keep-form .btn { width: auto; margin: 0; } #keep-form input { min-width: 0; }
+.group .pair { margin-top: .4rem; } .group select { margin-top: .3rem; }

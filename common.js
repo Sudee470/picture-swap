@@ -34,3 +34,21 @@ async function withDpi(blob, dpi) {
   b[13] = 1; b[14] = b[16] = dpi >> 8; b[15] = b[17] = dpi & 255;
   return new Blob([b], { type: 'image/jpeg' });
 }
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n; });
+async function zip(list) {
+  const parts = [], dir = [], enc = new TextEncoder(), now = new Date();
+  const time = now.getHours() << 11 | now.getMinutes() << 5 | now.getSeconds() >> 1, date = now.getFullYear() - 1980 << 9 | now.getMonth() + 1 << 5 | now.getDate();
+  let at = 0, dirLen = 0;
+  for (const { name, blob } of list) {
+    const n = enc.encode(name), d = await bytes(blob);
+    let crc = -1; for (let i = 0; i < d.length; i++) crc = CRC[(crc ^ d[i]) & 255] ^ crc >>> 8; crc = ~crc >>> 0;
+    const common = v => { v.setUint16(2, 0x800, true); v.setUint16(6, time, true); v.setUint16(8, date, true); v.setUint32(10, crc, true); v.setUint32(14, d.length, true); v.setUint32(18, d.length, true); v.setUint16(22, n.length, true); v.setUint16(0, 20, true); };
+    const l = new Uint8Array(30), c = new Uint8Array(46);
+    new DataView(l.buffer).setUint32(0, 0x04034b50, true); common(new DataView(l.buffer, 4));
+    const cv = new DataView(c.buffer); cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); common(new DataView(c.buffer, 6)); cv.setUint32(42, at, true);
+    parts.push(l, n, d); dir.push(c, n); at += 30 + n.length + d.length; dirLen += 46 + n.length;
+  }
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, list.length, true); e.setUint16(10, list.length, true); e.setUint32(12, dirLen, true); e.setUint32(16, at, true);
+  return new Blob([...parts, ...dir, e], { type: 'application/zip' });
+}
